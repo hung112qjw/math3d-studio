@@ -37,6 +37,14 @@ export interface ViewerTheme {
   textMuted: string;
   accent: string;
   accentSoft: string;
+  errorBg: string;
+  errorBorder: string;
+  errorText: string;
+  warningBg: string;
+  warningBorder: string;
+  warningText: string;
+  stepActiveBg: string;
+  katexColor: string;
   isLight: boolean;
 }
 
@@ -76,6 +84,14 @@ export const VIEWER_THEMES: Record<ViewerThemeId, ViewerTheme> = {
     textMuted: '#64748b',
     accent: '#0284c7',
     accentSoft: 'rgba(2, 132, 199, 0.1)',
+    errorBg: '#fef2f2',
+    errorBorder: '#fca5a5',
+    errorText: '#991b1b',
+    warningBg: '#fffbeb',
+    warningBorder: 'rgba(217, 119, 6, 0.45)',
+    warningText: '#92400e',
+    stepActiveBg: 'rgba(217, 119, 6, 0.11)',
+    katexColor: '#0369a1',
     isLight: true,
   },
   chalkboard: {
@@ -113,6 +129,14 @@ export const VIEWER_THEMES: Record<ViewerThemeId, ViewerTheme> = {
     textMuted: '#86a9a2',
     accent: '#5eead4',
     accentSoft: 'rgba(94, 234, 212, 0.14)',
+    errorBg: 'rgba(127, 29, 29, 0.62)',
+    errorBorder: 'rgba(248, 113, 113, 0.58)',
+    errorText: '#fee2e2',
+    warningBg: 'rgba(120, 53, 15, 0.55)',
+    warningBorder: 'rgba(251, 191, 36, 0.55)',
+    warningText: '#fef3c7',
+    stepActiveBg: 'rgba(253, 224, 71, 0.13)',
+    katexColor: '#99f6e4',
     isLight: false,
   },
   studio: {
@@ -150,6 +174,14 @@ export const VIEWER_THEMES: Record<ViewerThemeId, ViewerTheme> = {
     textMuted: '#94a3b8',
     accent: '#38bdf8',
     accentSoft: 'rgba(56, 189, 248, 0.14)',
+    errorBg: 'rgba(127, 29, 29, 0.62)',
+    errorBorder: 'rgba(248, 113, 113, 0.58)',
+    errorText: '#fee2e2',
+    warningBg: 'rgba(120, 53, 15, 0.55)',
+    warningBorder: 'rgba(251, 191, 36, 0.55)',
+    warningText: '#fef3c7',
+    stepActiveBg: 'rgba(251, 191, 36, 0.14)',
+    katexColor: '#7dd3fc',
     isLight: false,
   },
 };

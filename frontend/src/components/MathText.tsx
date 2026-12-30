@@ -29,7 +29,7 @@ export const MathText: React.FC<MathTextProps> = ({ text, className = '' }) => {
               <span
                 key={idx}
                 className="inline-block align-middle mx-0.5 font-medium"
-                style={{ color: theme.isLight ? '#0369a1' : '#bae6fd' }}
+                style={{ color: theme.katexColor }}
                 dangerouslySetInnerHTML={{ __html: html }}
               />
             );

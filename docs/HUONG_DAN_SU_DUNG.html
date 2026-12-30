@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Math3D Studio — Hướng dẫn sử dụng &amp; Tóm tắt chức năng</title>
+  <link rel="stylesheet" href="../frontend/node_modules/katex/dist/katex.min.css" />
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 18mm 16mm;
+      @top-left {
+        content: "Math3D Studio — Hướng dẫn sử dụng & Tóm tắt chức năng";
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #475569;
+        border-bottom: 0.5pt solid #cbd5e1;
+        padding-bottom: 3pt;
+      }
+      @top-right {
+        content: "Toán THPT (11–12)";
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #475569;
+        border-bottom: 0.5pt solid #cbd5e1;
+        padding-bottom: 3pt;
+      }
+      @bottom-left {
+        content: "https://math3d-studio.vercel.app";
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #64748b;
+        border-top: 0.5pt solid #cbd5e1;
+        padding-top: 3pt;
+      }
+      @bottom-right {
+        content: "Trang " counter(page) " / " counter(pages);
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #64748b;
+        border-top: 0.5pt solid #cbd5e1;
+        padding-top: 3pt;
+      }
+    }
+    @page :first {
+      @top-left { content: none; border: none; }
+      @top-right { content: none; border: none; }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Times New Roman", "Cambria", Georgia, serif;
+      font-size: 10.5pt;
+      line-height: 1.5;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    /* Title block like LaTeX article */
+    .title-block {
+      text-align: center;
+      border-top: 2pt solid #0284c7;
+      border-bottom: 1pt solid #0284c7;
+      padding: 16pt 10pt 14pt;
+      margin-bottom: 14pt;
+    }
+    .title-block h1 {
+      font-size: 23pt;
+      letter-spacing: 0.06em;
+      margin: 0 0 4pt;
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .title-block .subtitle {
+      font-size: 13pt;
+      color: #334155;
+      margin: 0 0 4pt;
+    }
+    .title-block .tagline {
+      font-size: 10pt;
+      font-style: italic;
+      color: #475569;
+      margin: 0;
+    }
+
+    .meta-table {
+      width: auto;
+      margin: 0 auto 14pt;
+      border-collapse: collapse;
+      font-size: 9.8pt;
+    }
+    .meta-table td {
+      padding: 2pt 8pt;
+      vertical-align: top;
+    }
+    .meta-table td:first-child {
+      font-weight: 700;
+      color: #0f172a;
+      text-align: right;
+    }
+    .meta-table a {
+      color: #0284c7;
+      text-decoration: none;
+    }
+
+    /* TOC */
+    .toc {
+      background: #f8fafc;
+      border: 0.7pt solid #cbd5e1;
+      border-radius: 3pt;
+      padding: 10pt 14pt;
+      margin-bottom: 16pt;
+      page-break-inside: avoid;
+    }
+    .toc-title {
+      font-size: 11.5pt;
+      font-weight: 700;
+      margin: 0 0 6pt;
+      color: #0f172a;
+    }
+    .toc ol {
+      margin: 0;
+      padding-left: 18pt;
+      columns: 2;
+      column-gap: 20pt;
+      font-size: 9.8pt;
+    }
+    .toc li { margin-bottom: 2.5pt; }
+    .toc a { color: #0f172a; text-decoration: none; }
+
+    /* Sections */
+    h2 {
+      font-size: 13.5pt;
+      color: #0f172a;
+      border-bottom: 1pt solid #bae6fd;
+      padding-bottom: 3pt;
+      margin: 16pt 0 7pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #0284c7;
+      margin: 11pt 0 4pt;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 6pt; text-align: justify; }
+    ul, ol { margin: 3pt 0 7pt; padding-left: 18pt; }
+    li { margin-bottom: 2.5pt; text-align: justify; }
+
+    code {
+      font-family: "Consolas", "DejaVu Sans Mono", monospace;
+      font-size: 8.8pt;
+      background: #f1f5f9;
+      padding: 0.5pt 3pt;
+      border-radius: 2pt;
+      color: #0f172a;
+    }
+
+    /* Callouts */
+    .box {
+      border-radius: 3pt;
+      padding: 8pt 11pt;
+      margin: 8pt 0 10pt;
+      font-size: 9.6pt;
+      page-break-inside: avoid;
+    }
+    .box-info {
+      background: #eff6ff;
+      border: 0.7pt solid #0284c7;
+      border-left: 3pt solid #0284c7;
+    }
+    .box-tip {
+      background: #fffbeb;
+      border: 0.7pt solid #d97706;
+      border-left: 3pt solid #d97706;
+    }
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 3pt;
+      color: #0f172a;
+    }
+    .box-tip .box-title { color: #b45309; }
+
+    /* Diagram */
+    .diagram {
+      margin: 9pt 0 11pt;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+
+    /* Booktabs-style tables */
+    table.booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6pt 0 11pt;
+      font-size: 9.2pt;
+      line-height: 1.38;
+      page-break-inside: auto;
+    }
+    table.booktabs thead { display: table-header-group; }
+    table.booktabs tr { page-break-inside: avoid; }
+    table.booktabs th {
+      border-top: 1.3pt solid #0f172a;
+      border-bottom: 0.8pt solid #0f172a;
+      padding: 4.5pt 6pt;
+      text-align: left;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    table.booktabs td {
+      border-bottom: 0.4pt solid #cbd5e1;
+      padding: 4pt 6pt;
+      vertical-align: top;
+      text-align: left;
+    }
+    table.booktabs tbody tr:last-child td {
+      border-bottom: 1.3pt solid #0f172a;
+    }
+
+    .footer-note {
+      margin-top: 18pt;
+      text-align: center;
+      font-size: 8.8pt;
+      color: #64748b;
+      border-top: 0.6pt solid #bae6fd;
+      padding-top: 6pt;
+    }
+    .swatch {
+      display: inline-block;
+      width: 9pt;
+      height: 9pt;
+      border: 0.6pt solid #64748b;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 4pt;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="title-block">
+    <h1>MATH3D STUDIO</h1>
+    <p class="subtitle">Tài liệu Hướng dẫn Sử dụng &amp; Tóm tắt Chức năng</p>
+    <p class="tagline">Nền tảng trực quan hóa Hình học Không gian, Tích phân 3D và Giải tích $Oxyz$ cho học sinh THPT</p>
+  </div>
+
+  <table class="meta-table">
+    <tr><td>Ứng dụng trực tuyến (Web App):</td><td><a href="https://math3d-studio.vercel.app">https://math3d-studio.vercel.app</a></td></tr>
+    <tr><td>Máy chủ Backend (API):</td><td><a href="https://math3d-studio-api.onrender.com">https://math3d-studio-api.onrender.com</a></td></tr>
+    <tr><td>Mã nguồn (GitHub):</td><td><a href="https://github.com/hung112qjw/math3d-studio">https://github.com/hung112qjw/math3d-studio</a></td></tr>
+    <tr><td>Phiên bản &amp; Chi phí:</td><td>0.1.0 (Production — Free Tier $0/tháng)</td></tr>
+    <tr><td>Đối tượng sử dụng:</td><td>Học sinh THPT (Lớp 11–12), Giáo viên Toán</td></tr>
+  </table>
+
+  <div class="toc">
+    <div class="toc-title">Mục lục</div>
+    <ol>
+      <li><a href="#sec1">Tổng quan &amp; Kiến trúc Hệ thống</a></li>
+      <li><a href="#sec2">Tóm tắt các Chức năng Chính</a></li>
+      <li><a href="#sec3">Thư viện 8 Đề mẫu THPT (Offline 100%)</a></li>
+      <li><a href="#sec4">Hướng dẫn Sử dụng từng Bước</a></li>
+      <li><a href="#sec5">Tùy biến Bảng màu &amp; API Backend</a></li>
+      <li><a href="#sec6">Xử lý Sự cố &amp; Lưu ý Bảo mật</a></li>
+    </ol>
+  </div>
+
+  <!-- 1 -->
+  <h2 id="sec1">1. Tổng quan &amp; Kiến trúc Hệ thống</h2>
+  <p><strong>Math3D Studio</strong> là ứng dụng web theo hướng <em>Neuro-Symbolic</em>: kết hợp <strong>AI đa nhà cung cấp</strong> (hiểu đề bài tiếng Việt tự nhiên và nhận diện ảnh đề bài) với <strong>lõi tính toán ký hiệu SymPy</strong> (kiểm chứng độ chính xác toán học) và <strong>bộ dựng 3D tương tác Three.js / React Three Fiber</strong>.</p>
+
+  <h3>1.1 Sơ đồ luồng xử lý dữ liệu</h3>
+  <div class="diagram">
+    <svg width="650" height="72" viewBox="0 0 650 72" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+        </marker>
+      </defs>
+      <rect x="6" y="10" width="136" height="50" rx="5" fill="#eff6ff" stroke="#0284c7" stroke-width="1.3"/>
+      <text x="74" y="31" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">Đề bài / Ảnh /</text>
+      <text x="74" y="47" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">JSON DSL</text>
+
+      <line x1="142" y1="35" x2="171" y2="35" stroke="#475569" stroke-width="1.3" marker-end="url(#arr)"/>
+
+      <rect x="174" y="10" width="136" height="50" rx="5" fill="#f8fafc" stroke="#d97706" stroke-width="1.3"/>
+      <text x="242" y="31" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">AI Router /</text>
+      <text x="242" y="47" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">Local Parser</text>
+
+      <line x1="310" y1="35" x2="339" y2="35" stroke="#475569" stroke-width="1.3" marker-end="url(#arr)"/>
+
+      <rect x="342" y="10" width="136" height="50" rx="5" fill="#eff6ff" stroke="#0284c7" stroke-width="1.3"/>
+      <text x="410" y="31" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">SymPy Kernel &amp;</text>
+      <text x="410" y="47" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">Cache SHA-256</text>
+
+      <line x1="478" y1="35" x2="507" y2="35" stroke="#475569" stroke-width="1.3" marker-end="url(#arr)"/>
+
+      <rect x="510" y="10" width="134" height="50" rx="5" fill="#f0fdf4" stroke="#047857" stroke-width="1.3"/>
+      <text x="577" y="31" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">Mô hình 3D +</text>
+      <text x="577" y="47" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.5" font-weight="bold" fill="#0f172a">Lời giải KaTeX</text>
+    </svg>
+  </div>
+
+  <h3>1.2 Công nghệ chính</h3>
+  <ul>
+    <li><strong>Frontend (Vercel Hobby):</strong> Vite, React, TypeScript, Tailwind CSS, Three.js / React Three Fiber / Drei, KaTeX, Zustand.</li>
+    <li><strong>Backend (Render Free, Docker):</strong> Python FastAPI, SymPy, NumPy, Pydantic v2, SQLite SHA-256 Cache (hỗ trợ tùy chọn Upstash Redis).</li>
+    <li><strong>AI Router (ưu tiên tự động):</strong> Google Gemini (<code>gemini-3.5-flash-lite</code>, có Vision OCR) $\rightarrow$ Groq (<code>llama-3.3-70b-versatile</code>) $\rightarrow$ OpenRouter (<code>deepseek-chat-v3:free</code>). Khi chưa có API key hoặc lỗi mạng, hệ thống tự động chuyển về <strong>Bộ phân tích cục bộ (Local Parser)</strong>.</li>
+  </ul>
+
+  <div class="box box-tip">
+    <div class="box-title">Lưu ý khi mở lần đầu trên Render Free</div>
+    Gói Render Free sẽ tự ngủ sau khoảng 15 phút không có truy cập. Lần mở đầu tiên sau khi ngủ có thể mất <strong>30–50 giây</strong> để backend thức dậy; các lần thao tác tiếp theo phản hồi nhanh bình thường.
+  </div>
+
+  <!-- 2 -->
+  <h2 id="sec2">2. Tóm tắt các Chức năng Chính</h2>
+  <p>Giao diện Math3D Studio gồm <strong>4 khu vực làm việc trực quan</strong> (trên điện thoại/màn hình nhỏ tự thu gọn thành ngăn kéo <em>Drawer</em>):</p>
+  <ol>
+    <li><strong>Thanh trên cùng (Top Bar):</strong> Tên ứng dụng, bộ chuyển đổi <strong>3 bảng màu quan sát</strong> (<em>SGK Sáng</em>, <em>Bảng phấn</em>, <em>Studio Tối</em>), và nút trạng thái <strong>AI: Đã bật / Local · Thêm API</strong>.</li>
+    <li><strong>Cột trái (Sidebar):</strong> Ô nhập đề bài, thanh <strong>chèn nhanh ký hiệu toán học</strong>, nút <strong>Dựng mô hình 3D</strong>, nút <strong>tải ảnh đề bài (Gemini OCR)</strong>, nút <strong>JSON DSL</strong>, và <strong>Thư viện 8 đề mẫu THPT</strong> (lọc theo <em>Tất cả / Hình học / Tích phân / Oxyz</em>).</li>
+    <li><strong>Khung giữa (Viewport 3D) &amp; Thanh HUD đáy:</strong> Quan sát mô hình 3D tương tác (xoay, phóng to/thu nhỏ, kéo), di chuột xem thông tin điểm, thanh điều khiển <strong>Độ mờ X-Ray</strong>, <strong>Nét đứt động</strong>, <strong>Góc vuông $\perp$</strong>, <strong>Nhãn</strong>, <strong>Chú thích</strong>, <strong>Trục tọa độ</strong>, và các thanh trượt riêng cho Tích phân (<strong>góc quay $0^\circ$–$360^\circ$</strong>, <strong>mặt cắt $S(x)$</strong>).</li>
+    <li><strong>Cột phải (Panel Lời giải):</strong> Hiển thị nguồn xử lý (<em>Đề mẫu SymPy</em>, <em>Cache SHA-256</em>, <em>Gemini AI + SymPy</em>…), các <strong>kết quả tính toán SymPy</strong> kèm công thức $\LaTeX$/KaTeX, và <strong>lời giải từng bước tương tác</strong> (có nút <em>Chiếu vuông góc mặt phẳng</em>).</li>
+  </ol>
+
+  <h3>2.1 Bảng đối chiếu chức năng</h3>
+  <table class="booktabs">
+    <thead>
+      <tr>
+        <th style="width:23%">Nhóm chức năng</th>
+        <th>Mô tả chi tiết</th>
+        <th style="width:21%">Yêu cầu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Thư viện đề mẫu</strong></td><td>8 bài toán THPT kinh điển thuộc Hình học 11–12, Tích phân 3D và $Oxyz$; bấm là dựng ngay.</td><td>Offline 100%</td></tr>
+      <tr><td><strong>Nhập đề tiếng Việt</strong></td><td>Nhập đề tự nhiên kèm thanh chèn nhanh ký hiệu ($\perp, \parallel, \angle, \triangle, \sqrt{\phantom{x}}, \pi, \int, ^\circ, ^2, ^3, \Rightarrow, \in, \cap, \alpha$).</td><td>Local hoặc AI</td></tr>
+      <tr><td><strong>Nhận diện ảnh (OCR)</strong></td><td>Chụp/tải ảnh đề bài (PNG, JPG, WebP; tối đa 8&nbsp;MB) để tự động trích xuất và dựng hình 3D.</td><td>Cần <code>GEMINI_API_KEY</code></td></tr>
+      <tr><td><strong>JSON DSL Editor</strong></td><td>Xem và chỉnh sửa trực tiếp cấu trúc DSL dạng JSON rồi biên dịch qua SymPy Kernel.</td><td>Offline / API</td></tr>
+      <tr><td><strong>Nét đứt động</strong></td><td>Tự động tính và vẽ nét đứt cho phần cạnh bị che khuất theo đúng góc xoay camera.</td><td>Hình học không gian</td></tr>
+      <tr><td><strong>Ký hiệu góc vuông</strong></td><td>Ẩn/hiện ký hiệu góc vuông $\perp$ trực quan trên mô hình 3D.</td><td>Hình học không gian</td></tr>
+      <tr><td><strong>Độ mờ X-Ray</strong></td><td>Thanh trượt điều chỉnh độ trong suốt mặt ($0.05$–$0.85$) để nhìn xuyên bên trong khối.</td><td>Mọi mô hình 3D</td></tr>
+      <tr><td><strong>Khối tròn xoay</strong></td><td>Phát/tạm dừng animation quay $0^\circ \to 360^\circ$ hoặc kéo thủ công từng bước $2^\circ$.</td><td>Tích phân tròn xoay</td></tr>
+      <tr><td><strong>Mặt cắt $S(x)$</strong></td><td>Thanh trượt quét mặt cắt $S(x)$ dọc theo đoạn $[a; b]$ để hình dung tích phân.</td><td>Mọi bài Tích phân</td></tr>
+      <tr><td><strong>Lời giải từng bước</strong></td><td>Bấm từng bước để tô sáng cạnh/mặt/góc tương ứng; hỗ trợ <em>Chiếu vuông góc mặt phẳng</em>.</td><td>Có sẵn theo đề</td></tr>
+      <tr><td><strong>3 bảng màu quan sát</strong></td><td><em>SGK Sáng</em> (nền giấy), <em>Bảng phấn</em> (xanh đậm), <em>Studio Tối</em> (tương phản cao).</td><td>Có sẵn</td></tr>
+      <tr><td><strong>Cache SHA-256</strong></td><td>Lưu kết quả đã giải bằng AI để lần nhập lại trả về gần như tức thì.</td><td>SQLite / Redis</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 3 -->
+  <h2 id="sec3">3. Thư viện 8 Đề mẫu THPT (Offline 100%)</h2>
+  <table class="booktabs">
+    <thead>
+      <tr>
+        <th style="width:5%">STT</th>
+        <th style="width:30%">Tên bài mẫu</th>
+        <th style="width:12%">Nhóm</th>
+        <th style="width:9%">Lớp</th>
+        <th>Trọng tâm trực quan hóa</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td><strong>Chóp $S.ABCD$ có $SA \perp (ABCD)$</strong></td><td>Hình học</td><td>Lớp 11</td><td>Góc giữa đường thẳng $AM$ và $(ABCD)$, đường trung bình $MO$.</td></tr>
+      <tr><td>2</td><td><strong>Chóp tứ giác đều $S.ABCD$</strong></td><td>Hình học</td><td>Lớp 11</td><td>Chân đường cao $O$, góc cạnh bên $\widehat{SCO}$.</td></tr>
+      <tr><td>3</td><td><strong>Lăng trụ đứng tam giác $ABC.A'B'C'$</strong></td><td>Hình học</td><td>Lớp 11</td><td>Thiết diện $(A'BC)$ và góc nhị diện $\widehat{A'MA}$.</td></tr>
+      <tr><td>4</td><td><strong>Hình nón tròn xoay</strong></td><td>Hình học</td><td>Lớp 12</td><td>Đường sinh $l$, diện tích xung quanh $S_{xq}$, thể tích $V$.</td></tr>
+      <tr><td>5</td><td><strong>Khối tròn xoay $y = \sqrt{x}$ quanh $Ox$</strong></td><td>Tích phân</td><td>Lớp 12</td><td>$V = \pi \int_1^4 (\sqrt{x})^2\,dx = \frac{15\pi}{2}$.</td></tr>
+      <tr><td>6</td><td><strong>Khối vành khăn $y = \sqrt{x}$, $y = x/2$</strong></td><td>Tích phân</td><td>Lớp 12</td><td>Miền phẳng quay trên $[0; 4]$, $V = \frac{8\pi}{3}$.</td></tr>
+      <tr><td>7</td><td><strong>Diện tích $y = 4 - x^2$ và $y = x$</strong></td><td>Tích phân</td><td>Lớp 12</td><td>Diện tích phẳng $S = \int_{-2}^{1.56} |(4 - x^2) - x|\,dx$.</td></tr>
+      <tr><td>8</td><td><strong>Mặt phẳng $(P)$ &amp; Mặt cầu $(S)$</strong></td><td>$Oxyz$</td><td>Lớp 12</td><td>Tâm $I(1;-1;2)$, $R=3$, khoảng cách $d(I,(P)) = 0$.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- 4 -->
+  <h2 id="sec4">4. Hướng dẫn Sử dụng từng Bước</h2>
+
+  <h3>4.1 Cách 1: Học nhanh với Đề mẫu</h3>
+  <ol>
+    <li>Mở trình duyệt tại <a href="https://math3d-studio.vercel.app">https://math3d-studio.vercel.app</a> và chờ thanh trên cùng hiện <strong>AI: Đã bật</strong>.</li>
+    <li>Ở cột trái, chọn tab <strong>Hình học</strong>, <strong>Tích phân</strong> hoặc <strong>Oxyz</strong> để lọc danh sách đề mẫu.</li>
+    <li>Bấm vào một đề bài bất kỳ (ví dụ: <em>Chóp $S.ABCD$ có $SA \perp (ABCD)$</em>). Mô hình 3D, chỉ số SymPy và lời giải sẽ hiện ngay.</li>
+    <li>Thao tác chuột trên mô hình: <strong>kéo chuột trái</strong> để xoay, <strong>cuộn con lăn</strong> để phóng to/thu nhỏ, <strong>kéo chuột phải</strong> để dịch chuyển khung nhìn.</li>
+    <li>Ở cột phải, bấm lần lượt các bước <strong>1, 2, 3</strong> để xem cạnh/góc được tô sáng; bấm <strong>Chiếu vuông góc mặt phẳng</strong> nếu có để đưa camera về góc nhìn trực giao.</li>
+  </ol>
+
+  <h3>4.2 Cách 2: Nhập đề bài mới bằng văn bản</h3>
+  <ol>
+    <li>Xóa nội dung cũ trong ô <strong>Nhập đề bài Toán THPT</strong> ở cột trái.</li>
+    <li>Gõ đề bài tiếng Việt rõ ràng. Dùng thanh <strong>Chèn nhanh ký hiệu toán học</strong> để chèn $\perp, \parallel, \angle, \sqrt{\phantom{x}}, \pi, \int, ^2, ^3, a\sqrt{2}, a\sqrt{3}/2$.</li>
+    <li>Bấm <strong>Dựng mô hình 3D</strong>. Hệ thống sẽ kiểm tra cache SHA-256 trước; nếu chưa có sẽ gọi Gemini AI sinh JSON DSL, kiểm chứng qua SymPy Kernel (kèm vòng tự sửa lỗi nếu DSL chưa hợp lệ) rồi hiển thị kết quả.</li>
+  </ol>
+
+  <div class="box box-info">
+    <div class="box-title">Mẹo viết đề bài để AI dựng hình chính xác nhất</div>
+    <ul>
+      <li>Ghi rõ loại hình và giả thiết vuông góc/đều: <em>“Cho hình chóp $S.ABCD$ có đáy là hình vuông cạnh $a$, $SA \perp (ABCD)$, $SA = a\sqrt{2}$”</em>.</li>
+      <li>Với bài Tích phân, nêu đầy đủ các hàm số, cận $[a; b]$ và trục quay ($Ox$ hoặc $Oy$).</li>
+      <li>Với bài $Oxyz$, viết rõ tọa độ điểm $A(x; y; z)$, phương trình mặt phẳng $ax + by + cz + d = 0$, hoặc tâm và bán kính mặt cầu.</li>
+    </ul>
+  </div>
+
+  <h3>4.3 Cách 3: Chụp / tải ảnh đề bài (Gemini Vision OCR)</h3>
+  <ol>
+    <li>Bấm nút biểu tượng <strong>Ảnh</strong> ngay cạnh nút <strong>Dựng mô hình 3D</strong>.</li>
+    <li>Chọn ảnh định dạng <strong>PNG, JPG hoặc WebP</strong> (tối đa <strong>8&nbsp;MB</strong>, chụp rõ nét và đủ sáng).</li>
+    <li>Chờ backend gọi Gemini Vision OCR nhận diện đề bài, sinh JSON DSL và dựng mô hình 3D tự động.</li>
+  </ol>
+
+  <h3>4.4 Cách 4: Sử dụng thanh điều khiển Viewport HUD</h3>
+  <ul>
+    <li><strong>Độ mờ:</strong> Kéo thanh trượt ($0.05$–$0.85$) để làm mờ mặt đa diện, dễ quan sát đường cao và góc bên trong.</li>
+    <li><strong>Nét đứt động</strong> <em>(Hình học không gian):</em> Tự động chuyển đổi nét liền/đứt theo góc xoay camera.</li>
+    <li><strong>Góc $\perp$</strong> <em>(Hình học không gian):</em> Bật/tắt ký hiệu góc vuông.</li>
+    <li><strong>Nút Phát/Dừng &amp; thanh $0^\circ$–$360^\circ$</strong> <em>(Khối tròn xoay):</em> Minh họa miền phẳng quay quanh trục tạo khối 3D.</li>
+    <li><strong>Thanh $S(x)$</strong> <em>(Tích phân):</em> Quét mặt cắt ngang dọc theo trục hoành.</li>
+    <li><strong>Nhãn / Chú thích / Trục:</strong> Ẩn hoặc hiện nhanh tên đỉnh, bảng chú giải màu sắc và hệ trục tọa độ.</li>
+    <li><strong>Reset:</strong> Đưa góc nhìn camera về vị trí mặc định ban đầu.</li>
+  </ul>
+
+  <h3>4.5 Cách 5: Chế độ nâng cao — JSON DSL Editor</h3>
+  <ol>
+    <li>Bấm nút <strong>JSON DSL</strong> ở góc trên phải của ô nhập đề bài.</li>
+    <li>Chỉnh sửa các trường JSON (đỉnh, ràng buộc, bước giải, màu sắc, hàm số tích phân…).</li>
+    <li>Bấm biên dịch để gọi <code>POST /api/compile-dsl</code>, xác thực bằng SymPy và cập nhật ngay lên Viewport 3D.</li>
+  </ol>
+
+  <!-- 5 -->
+  <h2 id="sec5">5. Tùy biến Bảng màu &amp; Danh sách API Backend</h2>
+
+  <h3>5.1 3 bảng màu quan sát</h3>
+  <table class="booktabs">
+    <thead>
+      <tr><th style="width:28%">Bảng màu</th><th style="width:22%">Nền Canvas</th><th>Phù hợp khi</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><span class="swatch" style="background:#f8fafc"></span><strong>SGK Sáng</strong> (<code>paper</code>)</td><td><code>#f3f6fb</code></td><td>Đọc ban ngày, chụp ảnh chèn báo cáo hoặc giáo án in ấn.</td></tr>
+      <tr><td><span class="swatch" style="background:#133a34"></span><strong>Bảng phấn</strong> (<code>chalkboard</code>)</td><td><code>#0f2b27</code></td><td>Trình chiếu trên lớp học, cảm giác phấn trắng bảng xanh quen thuộc.</td></tr>
+      <tr><td><span class="swatch" style="background:#172033"></span><strong>Studio Tối</strong> (<code>studio</code>)</td><td><code>#121a2b</code></td><td>Làm việc ban đêm, tăng độ tương phản cho đường cong và khối tròn xoay.</td></tr>
+    </tbody>
+  </table>
+
+  <div style="page-break-inside: avoid;">
+  <h3>5.2 Danh sách Endpoints API Backend</h3>
+  <table class="booktabs">
+    <thead>
+      <tr><th style="width:12%">Method</th><th style="width:32%">Endpoint</th><th>Mô tả</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code><strong>GET</strong></code></td><td><code>/api/health</code></td><td>Kiểm tra máy chủ còn sống (<code>{"status":"ok"}</code>).</td></tr>
+      <tr><td><code><strong>GET</strong></code></td><td><code>/api/status</code></td><td>Trạng thái AI providers (Gemini/Groq/OpenRouter) và cache backend.</td></tr>
+      <tr><td><code><strong>GET</strong></code></td><td><code>/api/presets</code></td><td>Lấy danh sách tóm tắt 8 đề mẫu THPT.</td></tr>
+      <tr><td><code><strong>GET</strong></code></td><td><code>/api/presets/{id}</code></td><td>Biên dịch và trả về dữ liệu 3D + lời giải của 1 đề mẫu.</td></tr>
+      <tr><td><code><strong>POST</strong></code></td><td><code>/api/solve/text</code></td><td>Giải đề văn bản (Cache SHA-256 $\rightarrow$ AI Router $\rightarrow$ Local fallback).</td></tr>
+      <tr><td><code><strong>POST</strong></code></td><td><code>/api/solve/image</code></td><td>Nhận diện ảnh đề bài bằng Gemini Vision OCR (giới hạn 8&nbsp;MB).</td></tr>
+      <tr><td><code><strong>POST</strong></code></td><td><code>/api/compile-dsl</code></td><td>Biên dịch trực tiếp JSON DSL qua SymPy Kernel.</td></tr>
+      <tr><td><code><strong>DELETE</strong></code></td><td><code>/api/cache</code></td><td>Xóa toàn bộ các mục đã lưu trong bộ nhớ đệm.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <!-- 6 -->
+  <h2 id="sec6">6. Xử lý Sự cố Thường gặp &amp; Lưu ý Bảo mật</h2>
+  <ul>
+    <li><strong>Chờ lâu khi mới mở app / báo lỗi không kết nối được Backend:</strong> Render Free đang “thức dậy” sau 15 phút ngủ. Chờ 30–50 giây rồi tải lại trang (<code>F5</code>), hoặc mở trước <a href="https://math3d-studio-api.onrender.com/api/health"><code>/api/health</code></a>.</li>
+    <li><strong>Tải ảnh OCR báo lỗi 503 hoặc 413:</strong> Kiểm tra ảnh đúng định dạng PNG/JPG/WebP, dung lượng dưới <strong>8&nbsp;MB</strong>, và backend đã cấu hình <code>GEMINI_API_KEY</code>.</li>
+    <li><strong>Đề bài phức tạp chưa vẽ đúng ý:</strong> Viết lại rõ giả thiết (cạnh đáy, đường cao, điểm trung điểm) hoặc chỉnh trực tiếp trong <strong>JSON DSL</strong>.</li>
+    <li><strong>Bảo mật triển khai:</strong> Không bao giờ đưa file <code>backend/.env</code> lên GitHub. Hệ thống đã khóa <code>CORS_ORIGINS</code> theo đúng domain Vercel <code>https://math3d-studio.vercel.app</code>.</li>
+    <li><strong>Chạy Offline trên máy cá nhân:</strong> Chạy file <code>D:\math3d-studio\start-local.bat</code> để mở đồng thời Backend (<code>127.0.0.1:8000</code>) và Frontend (<code>localhost:5173</code>).</li>
+  </ul>
+
+  <div class="footer-note">
+    Biên soạn từ mã nguồn thực tế <code>D:\math3d-studio</code> — Nguồn LaTeX đi kèm: <code>docs/HUONG_DAN_SU_DUNG.tex</code>
+  </div>
+
+  <script src="../frontend/node_modules/katex/dist/katex.min.js"></script>
+  <script src="../frontend/node_modules/katex/dist/contrib/auto-render.min.js"></script>
+  <script>
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+  </script>
+</body>
+</html>

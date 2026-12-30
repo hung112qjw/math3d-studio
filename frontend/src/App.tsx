@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Box, KeyRound, PanelLeft } from 'lucide-react';
+import { AlertTriangle, BookOpen, Box, KeyRound, PanelLeft, X } from 'lucide-react';
 import { fetchPresetScene, fetchPresets, fetchStatus } from './api';
 import { ApiKeyModal, DSLEditorModal } from './components/Modals';
+import { MathText } from './components/MathText';
 import { PanelRight } from './components/PanelRight';
 import { Scene3D } from './components/Scene3D';
 import { SidebarLeft } from './components/SidebarLeft';
@@ -12,6 +13,8 @@ import { THEME_ORDER, VIEWER_THEMES } from './theme';
 export const App: React.FC = () => {
   const status = useAppStore((s) => s.status);
   const error = useAppStore((s) => s.error);
+  const warning = useAppStore((s) => s.warning);
+  const scene = useAppStore((s) => s.scene);
   const themeId = useAppStore((s) => s.themeId);
   const setThemeId = useAppStore((s) => s.setThemeId);
   const leftDrawerOpen = useAppStore((s) => s.leftDrawerOpen);
@@ -26,8 +29,17 @@ export const App: React.FC = () => {
 
   const [dslModalOpen, setDslModalOpen] = useState(false);
   const [apiModalOpen, setApiModalOpen] = useState(false);
+  const [dismissedWarning, setDismissedWarning] = useState<string | null>(null);
 
   const theme = VIEWER_THEMES[themeId];
+
+  useEffect(() => {
+    if (!warning) {
+      setDismissedWarning(null);
+    } else if (dismissedWarning && dismissedWarning !== warning) {
+      setDismissedWarning(null);
+    }
+  }, [warning, dismissedWarning]);
 
   useEffect(() => {
     let active = true;
@@ -67,14 +79,20 @@ export const App: React.FC = () => {
         style={{ backgroundColor: theme.panelBg, borderColor: theme.cardBorder }}
       >
         <div className="flex items-center gap-2 min-w-0">
-          <button
+            <button
             type="button"
             onClick={() => setLeftDrawerOpen(!leftDrawerOpen)}
-            className="lg:hidden inline-flex items-center justify-center rounded-md border p-1.5 cursor-pointer"
-            style={{ borderColor: theme.cardBorder, color: theme.textSecondary }}
+            className="lg:hidden inline-flex items-center gap-1.5 rounded-md border px-2 py-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.cardBorder,
+              color: theme.textPrimary,
+            }}
+            aria-label="Mở danh sách đề bài"
             title="Mở danh sách đề bài"
           >
-            <PanelLeft className="w-4 h-4" />
+            <PanelLeft className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline text-xs font-medium">Đề bài</span>
           </button>
 
           <div
@@ -84,8 +102,8 @@ export const App: React.FC = () => {
             <Box className="w-4 h-4" style={{ color: theme.accent }} />
           </div>
           <div className="flex items-baseline gap-2 truncate">
-            <span className="text-sm font-bold tracking-tight">Math3D Studio</span>
-            <span className="hidden md:inline text-[11px]" style={{ color: theme.textMuted }}>
+            <span className="text-sm font-bold tracking-tight whitespace-nowrap">Math3D Studio</span>
+            <span className="hidden xl:inline text-[11px]" style={{ color: theme.textMuted }}>
               Hình học Không gian & Tích phân 3D THPT
             </span>
           </div>
@@ -151,11 +169,17 @@ export const App: React.FC = () => {
           <button
             type="button"
             onClick={() => setRightDrawerOpen(!rightDrawerOpen)}
-            className="lg:hidden inline-flex items-center justify-center rounded-md border p-1.5 cursor-pointer"
-            style={{ borderColor: theme.cardBorder, color: theme.textSecondary }}
+            className="lg:hidden inline-flex items-center gap-1.5 rounded-md border px-2 py-1.5 whitespace-nowrap shrink-0 cursor-pointer"
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.cardBorder,
+              color: theme.textPrimary,
+            }}
+            aria-label="Mở lời giải"
             title="Mở lời giải"
           >
-            <BookOpen className="w-4 h-4" />
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span className="hidden sm:inline text-xs font-medium">Lời giải</span>
           </button>
         </div>
       </header>
@@ -190,20 +214,82 @@ export const App: React.FC = () => {
           <Scene3D />
 
           {error && (
-            <div className="absolute top-3 left-3 right-3 z-20 rounded-lg bg-red-500/15 border border-red-500/50 backdrop-blur-md px-3 py-2 text-xs text-red-700 flex items-center justify-between gap-3">
-              <span style={{ color: theme.isLight ? '#991b1b' : '#fecaca' }}>{error}</span>
+            <div
+              className={`${leftDrawerOpen ? 'hidden lg:flex' : 'flex'} absolute top-3 left-3 right-3 z-50 rounded-lg border backdrop-blur-md px-3 py-2 text-xs items-center justify-between gap-3 shadow-md`}
+              style={{
+                backgroundColor: theme.errorBg,
+                borderColor: theme.errorBorder,
+                color: theme.errorText,
+              }}
+              role="alert"
+            >
+              <span>{error}</span>
               <button
                 type="button"
                 onClick={() => setError(null)}
-                className="text-[11px] underline shrink-0 cursor-pointer"
-                style={{ color: theme.isLight ? '#991b1b' : '#fecaca' }}
+                className="text-[11px] font-medium underline shrink-0 cursor-pointer"
+                style={{ color: theme.errorText }}
               >
                 Ẩn
               </button>
             </div>
           )}
 
-          <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-10 flex justify-center">
+          {!error && warning && !rightDrawerOpen && !leftDrawerOpen && dismissedWarning !== warning && (
+            <div
+              className="lg:hidden absolute top-3 right-3 z-30 max-w-[min(360px,calc(100%-7.5rem))] rounded-lg border backdrop-blur-md px-2.5 py-2 text-[11px] flex items-start gap-2 shadow-md"
+              style={{
+                backgroundColor: theme.warningBg,
+                borderColor: theme.warningBorder,
+                color: theme.warningText,
+              }}
+              role="status"
+            >
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="leading-snug">{warning}</p>
+                <button
+                  type="button"
+                  onClick={() => setRightDrawerOpen(true)}
+                  className="font-semibold underline cursor-pointer"
+                  style={{ color: theme.warningText }}
+                >
+                  Xem lời giải
+                </button>
+              </div>
+              <button
+                type="button"
+                onClick={() => setDismissedWarning(warning)}
+                aria-label="Ẩn cảnh báo"
+                className="p-0.5 rounded hover:opacity-75 shrink-0 cursor-pointer"
+                style={{ color: theme.warningText }}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {!error &&
+            (!warning || dismissedWarning === warning) &&
+            scene &&
+            !rightDrawerOpen &&
+            !leftDrawerOpen && (
+              <button
+                type="button"
+                onClick={() => setRightDrawerOpen(true)}
+                className="lg:hidden absolute top-3 right-3 z-20 max-w-[min(280px,calc(100%-7.5rem))] truncate rounded-full border backdrop-blur-md px-3 py-1.5 text-[11px] font-medium shadow-sm cursor-pointer"
+                style={{
+                  backgroundColor: theme.labelBg,
+                  borderColor: theme.labelBorder,
+                  color: theme.textPrimary,
+                }}
+                title="Mở lời giải chi tiết"
+              >
+                <MathText text={scene.title} />
+              </button>
+            )}
+
+          <div className="pointer-events-none absolute bottom-3 left-3 right-3 z-20 flex justify-center">
             <ViewportHUD />
           </div>
         </section>

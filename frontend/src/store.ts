@@ -11,7 +11,9 @@ interface AppState {
   source: SolveResponse['source'] | null;
   warning: string | null;
   loading: boolean;
+  loadingMessage: string | null;
   error: string | null;
+  requestNonce: number;
 
   themeId: ViewerThemeId;
   leftDrawerOpen: boolean;
@@ -32,6 +34,9 @@ interface AppState {
   setStatus: (s: ProviderStatusResponse) => void;
   setPresets: (p: PresetSummary[]) => void;
   setLoading: (l: boolean) => void;
+  setLoadingMessage: (msg: string | null) => void;
+  clearWarning: () => void;
+  beginRequest: () => number;
   setError: (e: string | null) => void;
   setThemeId: (id: ViewerThemeId) => void;
   setLeftDrawerOpen: (v: boolean) => void;
@@ -61,7 +66,9 @@ export const useAppStore = create<AppState>((set, get) => ({
   source: null,
   warning: null,
   loading: false,
+  loadingMessage: null,
   error: null,
+  requestNonce: 0,
 
   themeId: 'paper',
   leftDrawerOpen: false,
@@ -81,7 +88,18 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   setStatus: (status) => set({ status }),
   setPresets: (presets) => set({ presets }),
-  setLoading: (loading) => set({ loading }),
+  setLoading: (loading) =>
+    set((state) => ({
+      loading,
+      loadingMessage: loading ? state.loadingMessage : null,
+    })),
+  setLoadingMessage: (loadingMessage) => set({ loadingMessage }),
+  clearWarning: () => set({ warning: null }),
+  beginRequest: () => {
+    const next = get().requestNonce + 1;
+    set({ requestNonce: next });
+    return next;
+  },
   setError: (error) => set({ error }),
   setThemeId: (themeId) => set({ themeId }),
   setLeftDrawerOpen: (leftDrawerOpen) => set({ leftDrawerOpen }),
@@ -97,6 +115,8 @@ export const useAppStore = create<AppState>((set, get) => ({
       activePresetId: presetId,
       activeStepId: null,
       error: null,
+      loading: false,
+      loadingMessage: null,
       leftDrawerOpen: false,
       revolutionAngle: calc ? calc.revolution_angle_deg : 360,
       isAnimatingRev: false,

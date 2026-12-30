@@ -86,8 +86,15 @@ export const PanelRight: React.FC<PanelRightProps> = ({ onCloseDrawer }) => {
           </div>
         )}
         {warning && (
-          <div className="rounded-lg bg-amber-500/10 border border-amber-500/40 px-2.5 py-2 text-[11px] leading-relaxed text-amber-700 dark:text-amber-200">
-            <span style={{ color: theme.isLight ? '#92400e' : '#fde68a' }}>{warning}</span>
+          <div
+            className="rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed"
+            style={{
+              backgroundColor: theme.warningBg,
+              borderColor: theme.warningBorder,
+              color: theme.warningText,
+            }}
+          >
+            {warning}
           </div>
         )}
       </div>
@@ -103,26 +110,29 @@ export const PanelRight: React.FC<PanelRightProps> = ({ onCloseDrawer }) => {
             {scene.metrics.map((m, idx) => (
               <div
                 key={idx}
-                className="rounded-lg border px-3 py-2 flex flex-col gap-1"
+                className="rounded-lg border px-3 py-2 flex flex-col gap-1.5"
                 style={{ backgroundColor: theme.cardBg, borderColor: theme.cardBorder }}
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px]" style={{ color: theme.textMuted }}>
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[11px] font-medium" style={{ color: theme.textMuted }}>
                     {m.label}
                   </span>
-                  <span className="text-xs font-mono font-semibold" style={{ color: theme.accent }}>
+                  <span
+                    className="text-xs font-mono font-semibold shrink-0 text-right"
+                    style={{ color: theme.accent }}
+                  >
                     {m.value}
                   </span>
                 </div>
                 {m.latex && (
                   <div
-                    className="text-sm pt-1 leading-relaxed break-words rounded px-2 py-1"
+                    className="w-full max-w-full overflow-x-auto rounded px-2.5 py-1.5 text-sm leading-relaxed"
                     style={{
-                      backgroundColor: theme.isLight ? 'rgba(2, 132, 199, 0.05)' : 'rgba(56, 189, 248, 0.06)',
+                      backgroundColor: theme.accentSoft,
                       color: theme.textPrimary,
                     }}
                   >
-                    <MathBlock latex={m.latex} />
+                    <MathBlock latex={m.latex} className="inline-block whitespace-nowrap" />
                   </div>
                 )}
               </div>
@@ -158,59 +168,54 @@ export const PanelRight: React.FC<PanelRightProps> = ({ onCloseDrawer }) => {
           <div className="space-y-2">
             {scene.steps.map((st) => {
               const isActive = activeStepId === st.step_id;
+              const hasPlaneFocus = Boolean(st.target_plane_normal || st.camera_position);
               return (
-                <button
+                <div
                   key={st.step_id}
-                  type="button"
-                  onClick={() => setActiveStepId(st.step_id)}
-                  className="w-full text-left rounded-lg p-3 border transition-colors cursor-pointer"
+                  className="w-full rounded-lg border transition-colors"
                   style={{
-                    backgroundColor: isActive ? 'rgba(245, 158, 11, 0.14)' : theme.cardBg,
+                    backgroundColor: isActive ? theme.stepActiveBg : theme.cardBg,
                     borderColor: isActive ? theme.edgeHighlight : theme.cardBorder,
                   }}
                 >
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0"
-                      style={{
-                        backgroundColor: isActive ? theme.edgeHighlight : theme.cardBorder,
-                        color: isActive ? (theme.isLight ? '#ffffff' : '#0f172a') : theme.textPrimary,
-                      }}
-                    >
-                      {st.step_id}
-                    </span>
-                    <span className="text-xs font-semibold">
-                      <MathText text={st.title} />
-                    </span>
-                  </div>
-                  <div className="mt-2 text-xs leading-relaxed" style={{ color: theme.textSecondary }}>
-                    <MathText text={st.explanation} />
-                  </div>
-                  {(st.target_plane_normal || st.camera_position) && (
-                    <div className="mt-2 pt-1.5 border-t" style={{ borderColor: theme.cardBorder }}>
+                  <button
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setActiveStepId(st.step_id)}
+                    className="w-full text-left p-3 cursor-pointer rounded-lg focus:outline-none focus-visible:ring-2"
+                  >
+                    <div className="flex items-center gap-2">
                       <span
-                        role="button"
-                        tabIndex={0}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          focusStepPlane(st.step_id);
+                        className="w-5 h-5 rounded-full text-[11px] font-mono font-bold flex items-center justify-center shrink-0"
+                        style={{
+                          backgroundColor: isActive ? theme.edgeHighlight : theme.cardBorder,
+                          color: isActive ? (theme.isLight ? '#ffffff' : '#0f172a') : theme.textPrimary,
                         }}
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter' || e.key === ' ') {
-                            e.preventDefault();
-                            e.stopPropagation();
-                            focusStepPlane(st.step_id);
-                          }
-                        }}
-                        className="inline-flex items-center gap-1 text-[11px] font-medium hover:underline cursor-pointer"
+                      >
+                        {st.step_id}
+                      </span>
+                      <span className="text-xs font-semibold" style={{ color: theme.textPrimary }}>
+                        <MathText text={st.title} />
+                      </span>
+                    </div>
+                    <div className="mt-2 text-xs leading-relaxed" style={{ color: theme.textSecondary }}>
+                      <MathText text={st.explanation} />
+                    </div>
+                  </button>
+                  {hasPlaneFocus && (
+                    <div className="px-3 pb-2.5 pt-1.5 border-t" style={{ borderColor: theme.cardBorder }}>
+                      <button
+                        type="button"
+                        onClick={() => focusStepPlane(st.step_id)}
+                        className="inline-flex items-center gap-1 text-[11px] font-medium hover:underline cursor-pointer rounded focus:outline-none focus-visible:ring-2"
                         style={{ color: theme.accent }}
                       >
                         <Compass className="w-3 h-3" />
                         Chiếu vuông góc mặt phẳng
-                      </span>
+                      </button>
                     </div>
                   )}
-                </button>
+                </div>
               );
             })}
           </div>

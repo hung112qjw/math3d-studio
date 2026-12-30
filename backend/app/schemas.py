@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from typing import Annotated, Any, Literal, Union
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 # ============================================================
@@ -29,12 +29,24 @@ class BaseSpec(BaseModel):
     top_side: str | float | None = None
     angle_deg: float | None = 60.0
 
+    @field_validator("type", mode="before")
+    @classmethod
+    def _normalize_base_type(cls, v: Any) -> Any:
+        if isinstance(v, str) and v.strip().lower() == "triangle":
+            return "equilateral_triangle"
+        return v
+
 
 class ConstraintPerpToPlane(BaseModel):
     type: Literal["perpendicular_to_plane"] = "perpendicular_to_plane"
     segment: tuple[str, str]
     plane: list[str]
     length: str | float = "a"
+
+    @field_validator("length", mode="before")
+    @classmethod
+    def _default_length(cls, v: Any) -> Any:
+        return "a" if v is None else v
 
 
 class ConstraintRegularPyramid(BaseModel):
@@ -49,6 +61,11 @@ class ConstraintVerticalPrism(BaseModel):
     top_vertices: list[str]
     height: str | float = "a"
 
+    @field_validator("height", mode="before")
+    @classmethod
+    def _default_height(cls, v: Any) -> Any:
+        return "a" if v is None else v
+
 
 class ConstraintMidpoint(BaseModel):
     type: Literal["midpoint"] = "midpoint"
@@ -61,6 +78,27 @@ class ConstraintRatioPoint(BaseModel):
     point: str
     of: tuple[str, str]
     ratio: float = Field(gt=0.0, lt=1.0, description="t in P = (1-t)*A + t*B")
+
+    @field_validator("ratio", mode="before")
+    @classmethod
+    def _parse_ratio_str(cls, v: Any) -> Any:
+        if isinstance(v, str):
+            s = v.strip()
+            if "/" in s:
+                parts = s.split("/", 1)
+                if len(parts) == 2:
+                    try:
+                        num = float(parts[0].strip())
+                        den = float(parts[1].strip())
+                        if den != 0:
+                            return num / den
+                    except ValueError:
+                        pass
+            try:
+                return float(s)
+            except ValueError:
+                pass
+        return v
 
 
 class ConstraintCentroid(BaseModel):
@@ -84,6 +122,26 @@ class ConstraintCone(BaseModel):
     radius: str | float = "a"
     height: str | float = "2 * a"
 
+    @field_validator("apex", mode="before")
+    @classmethod
+    def _default_apex(cls, v: Any) -> Any:
+        return "S" if v is None else v
+
+    @field_validator("center", mode="before")
+    @classmethod
+    def _default_center(cls, v: Any) -> Any:
+        return "O" if v is None else v
+
+    @field_validator("radius", mode="before")
+    @classmethod
+    def _default_radius(cls, v: Any) -> Any:
+        return "a" if v is None else v
+
+    @field_validator("height", mode="before")
+    @classmethod
+    def _default_height(cls, v: Any) -> Any:
+        return "2 * a" if v is None else v
+
 
 class ConstraintCylinder(BaseModel):
     type: Literal["cylinder"] = "cylinder"
@@ -92,12 +150,37 @@ class ConstraintCylinder(BaseModel):
     radius: str | float = "a"
     height: str | float = "2 * a"
 
+    @field_validator("bottom_center", mode="before")
+    @classmethod
+    def _default_bottom_center(cls, v: Any) -> Any:
+        return "O" if v is None else v
+
+    @field_validator("top_center", mode="before")
+    @classmethod
+    def _default_top_center(cls, v: Any) -> Any:
+        return "O'" if v is None else v
+
+    @field_validator("radius", mode="before")
+    @classmethod
+    def _default_radius(cls, v: Any) -> Any:
+        return "a" if v is None else v
+
+    @field_validator("height", mode="before")
+    @classmethod
+    def _default_height(cls, v: Any) -> Any:
+        return "2 * a" if v is None else v
+
 
 class ConstraintSphere(BaseModel):
     type: Literal["sphere"] = "sphere"
     center: str = "I"
     radius: str | float = "a"
     circumscribe_all: bool = False
+
+    @field_validator("radius", mode="before")
+    @classmethod
+    def _default_radius(cls, v: Any) -> Any:
+        return "a" if v is None else v
 
 
 class ConstraintSectionPlane(BaseModel):
@@ -170,6 +253,13 @@ class CalculusBounds(BaseModel):
     a: str | float
     b: str | float
 
+    @model_validator(mode="before")
+    @classmethod
+    def _coerce_list_bounds(cls, v: Any) -> Any:
+        if isinstance(v, (list, tuple)) and len(v) == 2:
+            return {"a": v[0], "b": v[1]}
+        return v
+
 
 class CalculusVizConfig(BaseModel):
     default_slices: int = Field(default=24, ge=4, le=100)
@@ -190,6 +280,13 @@ class Calculus3DDSL(BaseModel):
     cross_section_shape: Literal["square", "semicircle", "equilateral_triangle", "custom"] = "square"
     visualization: CalculusVizConfig = Field(default_factory=CalculusVizConfig)
     steps: list[SolutionStepDSL] = Field(default_factory=list)
+
+    @field_validator("axis", mode="before")
+    @classmethod
+    def _normalize_axis(cls, v: Any) -> Any:
+        if isinstance(v, str) and v.strip().lower() == "ox":
+            return "Ox"
+        return v
 
 
 class OxyzPointSpec(BaseModel):
@@ -383,6 +480,13 @@ class SceneGraph(BaseModel):
 class SolveTextRequest(BaseModel):
     problem_text: str = Field(min_length=3, max_length=4000)
     use_cache: bool = True
+
+    @field_validator("problem_text", mode="before")
+    @classmethod
+    def _strip_problem_text(cls, v: Any) -> Any:
+        if isinstance(v, str):
+            return v.strip()
+        return v
 
 
 class CompileDSLRequest(BaseModel):

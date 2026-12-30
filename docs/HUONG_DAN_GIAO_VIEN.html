@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cẩm nang sử dụng Math3D Studio dành cho Giáo viên</title>
+  <link rel="stylesheet" href="../frontend/node_modules/katex/dist/katex.min.css" />
+  <style>
+    @page {
+      size: A4;
+      margin: 17mm 16mm 17mm 16mm;
+      @top-left {
+        content: "Math3D Studio — Cẩm nang sử dụng dành cho Giáo viên Toán";
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #475569;
+        border-bottom: 0.5pt solid #cbd5e1;
+        padding-bottom: 3pt;
+      }
+      @bottom-left {
+        content: "Mở ứng dụng: https://math3d-studio.vercel.app";
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #64748b;
+        border-top: 0.5pt solid #cbd5e1;
+        padding-top: 3pt;
+      }
+      @bottom-right {
+        content: "Trang " counter(page) " / " counter(pages);
+        font-family: "Times New Roman", Georgia, serif;
+        font-size: 8.5pt;
+        color: #64748b;
+        border-top: 0.5pt solid #cbd5e1;
+        padding-top: 3pt;
+      }
+    }
+    @page :first {
+      @top-left { content: none; border: none; }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 11pt;
+      line-height: 1.55;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+      background: #ffffff;
+    }
+
+    .title-block {
+      text-align: center;
+      border-top: 2.2pt solid #0f766e;
+      border-bottom: 1pt solid #0f766e;
+      padding: 14pt 10pt 12pt;
+      margin-bottom: 13pt;
+    }
+    .title-block .eyebrow {
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #475569;
+      margin: 0 0 3pt;
+    }
+    .title-block h1 {
+      font-size: 24pt;
+      margin: 0 0 4pt;
+      color: #0f766e;
+      letter-spacing: 0.04em;
+    }
+    .title-block .subtitle {
+      font-size: 12pt;
+      color: #334155;
+      margin: 0;
+      font-style: italic;
+    }
+
+    .hero-box {
+      background: #eff6ff;
+      border: 0.9pt solid #0284c7;
+      border-radius: 5pt;
+      padding: 11pt 14pt;
+      margin: 0 0 14pt;
+      page-break-inside: avoid;
+    }
+    .hero-box p { margin: 0 0 5pt; }
+    .hero-box p:last-child { margin: 0; }
+    .hero-url {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #0284c7;
+      text-decoration: none;
+    }
+
+    h2 {
+      font-size: 14pt;
+      color: #0f766e;
+      border-bottom: 1pt solid #0f766e;
+      padding-bottom: 3pt;
+      margin: 16pt 0 8pt;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11.5pt;
+      color: #0f172a;
+      margin: 11pt 0 4pt;
+      page-break-after: avoid;
+    }
+    p { margin: 0 0 6pt; text-align: justify; }
+    ul, ol { margin: 3pt 0 7pt; padding-left: 19pt; }
+    li { margin-bottom: 3pt; text-align: justify; }
+
+    .box {
+      border-radius: 4pt;
+      padding: 9pt 12pt;
+      margin: 8pt 0 10pt;
+      font-size: 10.2pt;
+      page-break-inside: avoid;
+    }
+    .box-meo {
+      background: #f0fdfa;
+      border: 0.7pt solid #0f766e;
+      border-left: 3.2pt solid #0f766e;
+    }
+    .box-luuy {
+      background: #fffbeb;
+      border: 0.7pt solid #d97706;
+      border-left: 3.2pt solid #d97706;
+    }
+    .box-title {
+      font-weight: 700;
+      margin-bottom: 3pt;
+      color: #0f766e;
+    }
+    .box-luuy .box-title { color: #b45309; }
+
+    table.booktabs {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6pt 0 11pt;
+      font-size: 10pt;
+      line-height: 1.42;
+      page-break-inside: auto;
+    }
+    table.booktabs thead { display: table-header-group; }
+    table.booktabs tr { page-break-inside: avoid; }
+    table.booktabs th {
+      border-top: 1.3pt solid #0f172a;
+      border-bottom: 0.8pt solid #0f172a;
+      padding: 5pt 7pt;
+      text-align: left;
+      font-weight: 700;
+      background: #f8fafc;
+      color: #0f172a;
+    }
+    table.booktabs td {
+      border-bottom: 0.45pt solid #cbd5e1;
+      padding: 5pt 7pt;
+      vertical-align: top;
+      text-align: left;
+    }
+    table.booktabs tbody tr:last-child td {
+      border-bottom: 1.3pt solid #0f172a;
+    }
+    .col-label {
+      font-weight: 700;
+      color: #0f766e;
+    }
+
+    .sym-chip {
+      display: inline-block;
+      border: 0.6pt solid #94a3b8;
+      background: #f8fafc;
+      border-radius: 3pt;
+      padding: 0 4pt;
+      margin: 1pt 1.5pt;
+      font-size: 9.8pt;
+    }
+    .swatch {
+      display: inline-block;
+      width: 10pt;
+      height: 10pt;
+      border: 0.6pt solid #64748b;
+      border-radius: 50%;
+      vertical-align: middle;
+      margin-right: 4pt;
+    }
+    .closing {
+      margin-top: 18pt;
+      text-align: center;
+      font-size: 10pt;
+      color: #475569;
+      border-top: 0.7pt solid #0f766e;
+      padding-top: 7pt;
+      font-style: italic;
+    }
+    .keep-together { page-break-inside: avoid; }
+
+    /* Visual mini layout diagram */
+    .layout-mock {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1.1fr;
+      gap: 6pt;
+      margin: 8pt 0 10pt;
+      page-break-inside: avoid;
+      font-size: 9pt;
+    }
+    .lm-top {
+      grid-column: 1 / -1;
+      background: #f1f5f9;
+      border: 0.8pt solid #94a3b8;
+      border-radius: 3pt;
+      padding: 5pt 8pt;
+      text-align: center;
+      font-weight: 700;
+    }
+    .lm-pane {
+      border: 0.8pt solid #0f766e;
+      background: #f0fdfa;
+      border-radius: 3pt;
+      padding: 8pt;
+      text-align: center;
+    }
+    .lm-center {
+      border: 0.8pt solid #0284c7;
+      background: #eff6ff;
+      border-radius: 3pt;
+      padding: 8pt;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .lm-hud {
+      margin-top: 10pt;
+      background: #ffffff;
+      border: 0.6pt dashed #0284c7;
+      border-radius: 3pt;
+      padding: 3pt;
+      font-size: 8.5pt;
+      color: #0369a1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="title-block">
+    <p class="eyebrow">CẨM NANG SỬ DỤNG</p>
+    <h1>MATH3D STUDIO</h1>
+    <p class="subtitle">Dành cho Giáo viên Toán THPT — Dễ hiểu, không cần kiến thức tin học</p>
+  </div>
+
+  <div class="hero-box">
+    <p><strong>Math3D Studio là gì?</strong> Đây là một trang web <strong>miễn phí, không cần cài đặt phần mềm</strong>, giúp thầy/cô <strong>vẽ và xoay hình không gian 3D, khối tròn xoay, tích phân và tọa độ $Oxyz$</strong> ngay trên trình duyệt để học sinh dễ hình dung khi giảng bài.</p>
+    <p><strong>Địa chỉ mở trên máy tính hoặc điện thoại:</strong> &nbsp;<a class="hero-url" href="https://math3d-studio.vercel.app">https://math3d-studio.vercel.app</a></p>
+    <p style="font-size:9.8pt;color:#475569;"><em>(Khuyên dùng Google Chrome hoặc Microsoft Edge trên máy tính kết nối máy chiếu hoặc tivi lớn.)</em></p>
+  </div>
+
+  <!-- 1 -->
+  <h2>1. Làm quen màn hình trong 1 phút</h2>
+  <p>Khi mở trang web, màn hình được chia sẵn thành <strong>4 khu vực rất rõ ràng</strong> như sơ đồ dưới đây:</p>
+
+  <div class="layout-mock">
+    <div class="lm-top">1. Thanh trên cùng — Chọn màu nền (Sáng / Bảng phấn / Tối) &amp; Trạng thái “AI: Đã bật”</div>
+    <div class="lm-pane"><strong>2. Cột bên trái</strong><br/>Chọn bài mẫu,<br/>gõ đề bài mới,<br/>gửi ảnh chụp đề</div>
+    <div class="lm-center">
+      <div><strong>3. Khung ở giữa — Hình 3D tương tác</strong><br/>(Kéo chuột để xoay, lăn chuột phóng to/nhỏ)</div>
+      <div class="lm-hud">Thanh nút bấm dưới đáy: Độ mờ · Nét đứt động · Góc ⊥ · Reset</div>
+    </div>
+    <div class="lm-pane"><strong>4. Cột bên phải</strong><br/>Đáp số chính xác<br/>&amp; lời giải từng bước<br/>(bấm để tô sáng hình)</div>
+  </div>
+
+  <div class="box box-luuy">
+    <div class="box-title">Lần đầu mở web thấy chờ hơi lâu?</div>
+    Nếu khoảng 15 phút không có ai dùng, hệ thống miễn phí sẽ tạm “nghỉ”. Khi thầy/cô mở lại, trang có thể mất khoảng <strong>30–50 giây</strong> để khởi động. Chỉ cần chờ một lát rồi bấm tải lại trang (<strong>F5</strong>) là dùng mượt bình thường.
+  </div>
+
+  <!-- 2 -->
+  <h2>2. Ba cách đưa bài toán lên hình 3D</h2>
+
+  <h3>2.1 Cách 1: Chọn nhanh 8 bài mẫu có sẵn (Nhanh nhất khi đứng lớp)</h3>
+  <ol>
+    <li>Nhìn sang <strong>cột bên trái</strong>, mục <strong>Thư viện đề mẫu</strong>.</li>
+    <li>Bấm chọn nhóm bài: <strong>Tất cả</strong> / <strong>Hình học</strong> / <strong>Tích phân</strong> / <strong>Oxyz</strong>.</li>
+    <li>Bấm vào tên bài toán thầy/cô muốn dạy. Hình 3D, đáp số và lời giải sẽ hiện ra ngay.</li>
+  </ol>
+  <p><strong>8 bài mẫu đang có sẵn:</strong></p>
+  <ul>
+    <li><strong>Hình học 11:</strong> Chóp $S.ABCD$ có $SA \perp (ABCD)$; Chóp tứ giác đều $S.ABCD$; Lăng trụ đứng tam giác $ABC.A'B'C'$.</li>
+    <li><strong>Hình học 12:</strong> Hình nón tròn xoay.</li>
+    <li><strong>Tích phân 12:</strong> Khối tròn xoay $y = \sqrt{x}$ quanh $Ox$; Khối vành khăn giữa $y = \sqrt{x}$ và $y = x/2$; Diện tích hình phẳng giữa $y = 4 - x^2$ và $y = x$.</li>
+    <li><strong>Tọa độ $Oxyz$ (12):</strong> Mặt phẳng $(P)$ và mặt cầu $(S)$ trong không gian.</li>
+  </ul>
+
+  <h3>2.2 Cách 2: Gõ đề bài tiếng Việt</h3>
+  <ol>
+    <li>Xóa dòng chữ cũ trong ô <strong>Nhập đề bài Toán THPT</strong> ở cột bên trái.</li>
+    <li>Gõ đề bài như khi soạn Word bình thường.</li>
+    <li>Nếu cần ký hiệu toán học, thầy/cô <strong>bấm vào các nút ký hiệu nhỏ ngay dưới ô nhập</strong>:<br/>
+      <span class="sym-chip">⊥</span><span class="sym-chip">∥</span><span class="sym-chip">∠</span><span class="sym-chip">△</span><span class="sym-chip">√</span><span class="sym-chip">π</span><span class="sym-chip">∫</span><span class="sym-chip">°</span><span class="sym-chip">²</span><span class="sym-chip">³</span><span class="sym-chip">⇒</span><span class="sym-chip">∈</span><span class="sym-chip">∩</span><span class="sym-chip">α</span><span class="sym-chip">a√2</span><span class="sym-chip">a√3/2</span>
+    </li>
+    <li>Bấm nút màu xanh <strong>Dựng mô hình 3D</strong> và chờ vài giây để hệ thống vẽ hình và viết lời giải.</li>
+  </ol>
+
+  <div class="box box-meo">
+    <div class="box-title">Mẹo gõ đề để máy vẽ đúng ngay lần đầu</div>
+    <ul>
+      <li>Nói rõ <strong>tên hình, dạng đáy và đường cao</strong>. Ví dụ: <em>“Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA $\perp$ (ABCD), SA = $a\sqrt{2}$. Gọi M là trung điểm SC.”</em></li>
+      <li>Với bài <strong>Tích phân</strong>: ghi đủ công thức hàm số, hai cận từ mấy đến mấy và quay quanh trục nào ($Ox$ hay $Oy$).</li>
+      <li>Với bài <strong>$Oxyz$</strong>: ghi rõ tọa độ điểm, phương trình mặt phẳng hoặc tâm và bán kính mặt cầu.</li>
+    </ul>
+  </div>
+
+  <h3>2.3 Cách 3: Gửi ảnh chụp đề bài (Không cần gõ chữ)</h3>
+  <p>Khi thầy/cô có sẵn đề trong sách giáo khoa, đề thi in giấy hoặc ảnh chụp trên điện thoại:</p>
+  <ol>
+    <li>Bấm vào <strong>nút có biểu tượng bức ảnh</strong> nằm ngay bên phải nút <strong>Dựng mô hình 3D</strong>.</li>
+    <li>Chọn tấm ảnh đề bài trong máy tính hoặc chụp trực tiếp bằng điện thoại.</li>
+    <li>Chờ vài giây: hệ thống sẽ <strong>tự đọc chữ trong ảnh</strong>, điền lại đề bài vào ô văn bản để thầy/cô kiểm tra, đồng thời <strong>vẽ luôn hình 3D</strong> và tính lời giải.</li>
+  </ol>
+  <p><strong>Để máy đọc ảnh chính xác nhất:</strong></p>
+  <ul>
+    <li>Chụp thẳng góc, đủ sáng, không bị bóng tay che chữ hoặc công thức.</li>
+    <li>Nên cắt ảnh gọn đúng <strong>1 câu bài tập</strong> đang cần vẽ (tránh chụp cả trang nhiều câu).</li>
+    <li>Ảnh chụp điện thoại bình thường (PNG, JPG, WebP, dưới 8&nbsp;MB) đều dùng được ngay.</li>
+  </ul>
+
+  <!-- 3 -->
+  <div class="keep-together">
+  <h2>3. Cách xoay hình và dùng các nút khi giảng bài</h2>
+
+  <h3>3.1 Thao tác chuột trên hình 3D</h3>
+  <table class="booktabs">
+    <thead>
+      <tr><th style="width:36%">Thao tác</th><th>Kết quả trên màn hình</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Giữ chuột trái + kéo</strong></td><td><strong>Xoay hình</strong> 360 độ để học sinh nhìn từ mọi phía.</td></tr>
+      <tr><td><strong>Lăn con lăn chuột</strong></td><td><strong>Phóng to / Thu nhỏ</strong> hình vẽ.</td></tr>
+      <tr><td><strong>Giữ chuột phải + kéo</strong></td><td><strong>Di chuyển</strong> hình sang trái, phải, lên, xuống.</td></tr>
+      <tr><td><strong>Trên điện thoại / iPad</strong></td><td>1 ngón để xoay, 2 ngón chụm/mở để phóng to hoặc thu nhỏ.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="keep-together">
+  <h3>3.2 Thanh nút bấm ở phía dưới khung hình</h3>
+  <table class="booktabs">
+    <thead>
+      <tr><th style="width:29%">Tên nút / thanh</th><th>Công dụng khi đứng lớp</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="col-label">Độ mờ</td><td>Kéo qua trái để hình trong suốt hơn, giúp học sinh nhìn rõ đường cao và góc bị che bên trong khối chóp.</td></tr>
+      <tr><td class="col-label">Nét đứt động</td><td><em>(Hình học)</em> Khi bật, các cạnh bị khuất sẽ <strong>tự động chuyển thành nét đứt</strong> đúng theo góc thầy/cô đang xoay — giống hệt vẽ trên bảng.</td></tr>
+      <tr><td class="col-label">Góc $\perp$</td><td><em>(Hình học)</em> Ẩn hoặc hiện ký hiệu góc vuông.</td></tr>
+      <tr><td class="col-label">Nút Phát / $0^\circ$–$360^\circ$</td><td><em>(Khối tròn xoay)</em> Cho hình tự động quay tạo khối 3D sinh động, hoặc kéo từng nấc để giải thích chậm cho học sinh.</td></tr>
+      <tr><td class="col-label">Thanh $S(x)$</td><td><em>(Tích phân)</em> Kéo để trượt mặt cắt dọc theo hình, giúp học sinh hiểu ý nghĩa diện tích mặt cắt $S(x)$.</td></tr>
+      <tr><td class="col-label">Nhãn / Chú thích / Trục</td><td>Ẩn hoặc hiện nhanh tên đỉnh ($S, A, B\dots$), bảng giải thích màu sắc và hệ trục tọa độ.</td></tr>
+      <tr><td class="col-label">Reset</td><td>Nếu xoay hình bị lệch hoặc mất hút, bấm nút này để đưa hình về vị trí đẹp ban đầu.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>3.3 Khai thác cột Lời giải bên phải</h3>
+  <ul>
+    <li>Thay vì hiện cả bài cùng lúc làm học sinh rối mắt, thầy/cô có thể <strong>bấm từng bước (1, 2, 3)</strong> — giảng đến đâu bấm đến đó.</li>
+    <li>Khi bấm vào một bước, <strong>đoạn thẳng hoặc góc của bước đó sẽ đổi màu nổi bật</strong> trên hình 3D.</li>
+    <li>Nếu thấy dòng chữ <strong>“Chiếu vuông góc mặt phẳng”</strong>, hãy bấm vào: hình sẽ tự xoay thẳng mặt về phía học sinh để nhìn góc và thiết diện rõ như hình phẳng 2D trong sách.</li>
+  </ul>
+
+  <!-- 4 -->
+  <h2>4. Chọn màu nền phù hợp khi dạy học</h2>
+  <p>Ở góc trên bên phải màn hình có 3 nút tròn nhỏ để đổi màu nền ngay lập tức:</p>
+  <ul>
+    <li><span class="swatch" style="background:#f8fafc"></span><strong>SGK Sáng:</strong> Nền trắng như trang giấy. <em>Phù hợp khi chụp ảnh màn hình chèn vào giáo án Word, PowerPoint hoặc in phiếu bài tập.</em></li>
+    <li><span class="swatch" style="background:#133a34"></span><strong>Bảng phấn:</strong> Nền xanh đậm, nét phấn trắng sáng. <em>Khuyên dùng khi chiếu lên máy chiếu hoặc tivi lớn trong lớp — dịu mắt và dễ nhìn từ cuối lớp.</em></li>
+    <li><span class="swatch" style="background:#172033"></span><strong>Studio Tối:</strong> Nền xanh đen hiện đại. <em>Rất nổi bật cho các bài khối tròn xoay, đồ thị tích phân và mặt cầu $Oxyz$.</em></li>
+  </ul>
+
+  <div class="box box-meo">
+    <div class="box-title">Gợi ý một nhịp dạy học nhanh trong 5 phút</div>
+    <ol>
+      <li>Chọn màu nền <strong>Bảng phấn</strong> cho dễ nhìn trên máy chiếu, bấm phím <strong>F11</strong> để mở toàn màn hình.</li>
+      <li>Chọn bài mẫu hoặc chụp ảnh bài tập trong sách rồi bấm gửi.</li>
+      <li>Xoay hình cho cả lớp quan sát toàn cảnh, chỉnh <strong>Độ mờ</strong> vừa phải và bật <strong>Nét đứt động</strong>.</li>
+      <li>Bấm lần lượt từng bước lời giải ở cột phải để chốt góc / đường cao / công thức tính.</li>
+      <li>Khi cần đưa hình vào đề cương, đổi sang <strong>SGK Sáng</strong> rồi chụp lại màn hình.</li>
+    </ol>
+  </div>
+
+  <!-- 5 -->
+  <div class="keep-together">
+  <h2>5. Mấy tình huống thường gặp &amp; cách xử lý</h2>
+  <table class="booktabs">
+    <thead>
+      <tr><th style="width:36%">Tình huống</th><th>Cách xử lý đơn giản</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>Mới mở trang bị chờ lâu hoặc báo chưa kết nối</strong></td><td>Chờ khoảng 30–50 giây cho hệ thống khởi động lại, sau đó bấm tải lại trang (<strong>F5</strong>).</td></tr>
+      <tr><td><strong>Gửi ảnh lên nhưng báo lỗi không đọc được</strong></td><td>Kiểm tra ảnh có bị mờ, tối, nghiêng hoặc chụp chung nhiều câu không. Chụp lại rõ nét hơn 1 câu rồi gửi lại.</td></tr>
+      <tr><td><strong>Gõ đề xong nhưng hình vẽ chưa đúng ý</strong></td><td>Kiểm tra lại xem đã ghi đủ tên hình, cạnh đáy, đường cao chưa; gõ rõ ràng hơn rồi bấm <strong>Dựng mô hình 3D</strong> lại.</td></tr>
+      <tr><td><strong>Lỡ xoay hình bay mất khỏi khung nhìn</strong></td><td>Bấm nút <strong>Reset</strong> ở thanh dưới cùng để hình quay về chính giữa.</td></tr>
+      <tr><td><strong>Học sinh ngồi cuối lớp thấy hình hơi nhỏ</strong></td><td>Lăn con lăn chuột về phía trước để phóng to, hoặc bấm phím <strong>F11</strong> để mở toàn màn hình.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="closing">
+    Chúc thầy/cô có những tiết học Toán thật sinh động cùng <strong>Math3D Studio</strong>!
+  </div>
+
+  <script src="../frontend/node_modules/katex/dist/katex.min.js"></script>
+  <script src="../frontend/node_modules/katex/dist/contrib/auto-render.min.js"></script>
+  <script>
+    renderMathInElement(document.body, {
+      delimiters: [
+        { left: "$$", right: "$$", display: true },
+        { left: "$", right: "$", display: false }
+      ],
+      throwOnError: false
+    });
+  </script>
+</body>
+</html>

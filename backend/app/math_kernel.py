@@ -479,6 +479,8 @@ def _apply_constraint(
     elif isinstance(c, ConstraintCone):
         r = _to_float(c.radius, params, 1.8)
         h = _to_float(c.height, params, 3.2)
+        if r <= 0 or h <= 0:
+            raise MathKernelError(f"Cone radius ({r}) and height ({h}) must be positive.")
         coords[c.center] = _v3(0.0, 0.0, 0.0)
         coords[c.apex] = _v3(0.0, h, 0.0)
         coords["A"] = _v3(r, 0.0, 0.0)
@@ -509,6 +511,8 @@ def _apply_constraint(
     elif isinstance(c, ConstraintCylinder):
         r = _to_float(c.radius, params, 1.5)
         h = _to_float(c.height, params, 3.0)
+        if r <= 0 or h <= 0:
+            raise MathKernelError(f"Cylinder radius ({r}) and height ({h}) must be positive.")
         coords[c.bottom_center] = _v3(0.0, 0.0, 0.0)
         coords[c.top_center] = _v3(0.0, h, 0.0)
         coords["A"] = _v3(r, 0.0, 0.0)
@@ -540,6 +544,8 @@ def _apply_constraint(
         else:
             center = _v3(0.0, 0.0, 0.0)
             r = _to_float(c.radius, params, 2.0)
+        if r <= 0:
+            raise MathKernelError(f"Sphere radius ({r}) must be positive.")
         coords[c.center] = center
         primitives.append(
             PrimitiveSolid3D(
@@ -676,9 +682,10 @@ def compile_solid_geometry(dsl: SolidGeometryDSL) -> SceneGraph:
     angles: list[Angle3D] = []
     primitives: list[PrimitiveSolid3D] = []
     metrics: list[MetricItem] = []
+    params: dict[str, float] = {"a": 2.0, **dsl.parameters}
 
     if dsl.base is not None:
-        coords = _build_base_vertices(dsl.base, dsl.parameters)
+        coords = _build_base_vertices(dsl.base, params)
         base_names = list(coords.keys())
         n = len(base_names)
         for i in range(n):
@@ -702,11 +709,34 @@ def compile_solid_geometry(dsl: SolidGeometryDSL) -> SceneGraph:
             )
         )
 
-    for c in dsl.constraints:
-        _apply_constraint(c, coords, base_names, dsl.parameters, segments_map, faces, primitives, metrics)
+    pending: list[GeometryConstraint] = list(dsl.constraints)
+    while pending:
+        next_pending: list[GeometryConstraint] = []
+        last_err: MathKernelError | None = None
+        progressed = False
+        for c in pending:
+            if isinstance(c, ConstraintSectionPlane) and any(v not in coords for v in c.vertices):
+                next_pending.append(c)
+                continue
+            try:
+                _apply_constraint(c, coords, base_names, params, segments_map, faces, primitives, metrics)
+                progressed = True
+            except MathKernelError as exc:
+                last_err = exc
+                next_pending.append(c)
+        if not next_pending:
+            break
+        if not progressed:
+            for c in next_pending:
+                if isinstance(c, ConstraintSectionPlane):
+                    _apply_constraint(c, coords, base_names, params, segments_map, faces, primitives, metrics)
+                else:
+                    raise last_err or MathKernelError("Unsolvable constraint dependencies.")
+            break
+        pending = next_pending
 
     resolved_steps = _resolve_steps(
-        dsl.steps, coords, base_names, dsl.parameters, segments_map, faces, angles, primitives, metrics
+        dsl.steps, coords, base_names, params, segments_map, faces, angles, primitives, metrics
     )
 
     points = [
@@ -740,14 +770,37 @@ def compile_solid_geometry(dsl: SolidGeometryDSL) -> SceneGraph:
     )
 
 
-def _safe_eval_func(expr: sp.Expr, x_sym: sp.Symbol, xs: np.ndarray) -> np.ndarray:
+def _eval_real_with_mask(expr: sp.Expr, x_sym: sp.Symbol, xs: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     fn = sp.lambdify(x_sym, expr, modules=["numpy"])
     with np.errstate(all="ignore"):
-        ys = np.asarray(fn(xs), dtype=np.float64)
-    if ys.ndim == 0:
-        ys = np.full_like(xs, float(ys), dtype=np.float64)
-    ys = np.where(np.isfinite(ys), ys, 0.0)
-    return ys
+        raw = np.asarray(fn(xs))
+    if raw.ndim == 0:
+        raw = np.full(xs.shape, raw.item(), dtype=raw.dtype)
+    if np.iscomplexobj(raw):
+        real_part = np.real(raw).astype(np.float64)
+        imag_part = np.imag(raw).astype(np.float64)
+        valid = (np.abs(imag_part) < 1e-6) & np.isfinite(real_part)
+        return np.where(valid, real_part, 0.0), valid
+    if raw.dtype == object:
+        arr = np.zeros(xs.shape, dtype=np.float64)
+        valid = np.zeros(xs.shape, dtype=bool)
+        for idx, val in enumerate(np.ravel(raw)):
+            try:
+                c = complex(val)
+                if abs(c.imag) < 1e-6 and math.isfinite(c.real):
+                    arr[idx] = c.real
+                    valid[idx] = True
+            except Exception:
+                pass
+        return arr, valid
+    ys = np.asarray(raw, dtype=np.float64)
+    valid = np.isfinite(ys)
+    return np.where(valid, ys, 0.0), valid
+
+
+def _safe_eval_func(expr: sp.Expr, x_sym: sp.Symbol, xs: np.ndarray) -> np.ndarray:
+    vals, _ = _eval_real_with_mask(expr, x_sym, xs)
+    return vals
 
 
 def _numeric_integrate(fn_expr: sp.Expr, x_sym: sp.Symbol, a: float, b: float) -> float:
@@ -796,23 +849,34 @@ def compile_calculus_3d(dsl: Calculus3DDSL) -> SceneGraph:
         f1 = parsed_fns[0][1]
         f2 = parsed_fns[1][1] if len(parsed_fns) > 1 else sp.Integer(0)
         integrand = sp.pi * sp.Abs(f1**2 - f2**2)
-        try:
-            a_sym = sp.nsimplify(a, tolerance=1e-6)
-            b_sym = sp.nsimplify(b, tolerance=1e-6)
-            sym_val = sp.integrate(sp.pi * (f1**2 - f2**2), (x_sym, a_sym, b_sym))
-            val_float = abs(float(sp.re(sym_val.evalf())))
-            if not math.isfinite(val_float):
-                raise ValueError("Non-finite integral")
-            num_val = val_float
-            # Keep exact symbolic radical / pi form (no decimal approximation)
-            if not sym_val.has(sp.Integral):
-                clean_exact = sp.nsimplify(sp.Abs(sym_val), _RADICAL_BASIS, tolerance=1e-6)
-                exact_txt, exact_latex = _fmt_exact_latex(clean_exact, "V = ")
-            else:
-                exact_txt, exact_latex = _fmt_exact_latex(num_val, "V = ")
-        except Exception:
-            num_val = _numeric_integrate(integrand, x_sym, a, b)
+        eval_xs = np.linspace(a, b, 2001)
+        y1_vals, y1_valid = _eval_real_with_mask(f1, x_sym, eval_xs)
+        y2_vals, y2_valid = _eval_real_with_mask(f2, x_sym, eval_xs)
+        valid_mask = y1_valid & y2_valid
+        has_non_real = not bool(np.all(valid_mask))
+
+        if has_non_real:
+            vol_integrand = np.where(valid_mask, np.pi * np.abs(y1_vals**2 - y2_vals**2), 0.0)
+            num_val = float(np.trapezoid(vol_integrand, eval_xs))
             exact_txt, exact_latex = _fmt_exact_latex(num_val, "V = ")
+        else:
+            try:
+                a_sym = sp.nsimplify(a, tolerance=1e-6)
+                b_sym = sp.nsimplify(b, tolerance=1e-6)
+                sym_val = sp.integrate(sp.pi * (f1**2 - f2**2), (x_sym, a_sym, b_sym))
+                val_float = abs(float(sp.re(sym_val.evalf())))
+                if not math.isfinite(val_float):
+                    raise ValueError("Non-finite integral")
+                num_val = val_float
+                # Keep exact symbolic radical / pi form (no decimal approximation)
+                if not sym_val.has(sp.Integral):
+                    clean_exact = sp.nsimplify(sp.Abs(sym_val), _RADICAL_BASIS, tolerance=1e-6)
+                    exact_txt, exact_latex = _fmt_exact_latex(clean_exact, "V = ")
+                else:
+                    exact_txt, exact_latex = _fmt_exact_latex(num_val, "V = ")
+            except Exception:
+                num_val = _numeric_integrate(integrand, x_sym, a, b)
+                exact_txt, exact_latex = _fmt_exact_latex(num_val, "V = ")
         metrics.append(MetricItem(label="Thể tích khối tròn xoay", value=f"{exact_txt} đvtt", latex=exact_latex))
 
         s_xs = np.linspace(a, b, 25)

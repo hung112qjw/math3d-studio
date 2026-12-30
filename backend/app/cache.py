@@ -73,13 +73,18 @@ class MathCache:
                 pass
 
         # 2. Local SQLite fallback
-        with sqlite3.connect(self._db_path) as conn:
-            row = conn.execute(
-                "SELECT dsl_json, provider FROM dsl_cache WHERE cache_key = ?",
-                (key,),
-            ).fetchone()
-            if row:
-                return json.loads(row[0]), row[1]
+        try:
+            with sqlite3.connect(self._db_path) as conn:
+                row = conn.execute(
+                    "SELECT dsl_json, provider FROM dsl_cache WHERE cache_key = ?",
+                    (key,),
+                ).fetchone()
+                if row:
+                    parsed = json.loads(row[0])
+                    if isinstance(parsed, dict):
+                        return parsed, str(row[1])
+        except (json.JSONDecodeError, TypeError, ValueError, sqlite3.Error):
+            return None
         return None
 
     async def set(self, key: str, dsl: dict[str, Any], provider: str) -> None:

@@ -28,6 +28,7 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
     max_ai_retries: int = 2
     request_timeout_sec: int = 30
+    total_ai_budget_sec: int = 45
     sqlite_cache_path: str = "./data/math_cache.db"
 
     @property

@@ -1,0 +1,244 @@
+% !TEX program = xelatex
+% Biên dịch bằng XeLaTeX (Overleaf: chọn Compiler = XeLaTeX)
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[vietnamese]{babel}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \setmainfont{DejaVu Serif}
+  \setsansfont{DejaVu Sans}
+\fi
+
+\usepackage[a4paper,top=2cm,bottom=2cm,left=2cm,right=2cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage[colorlinks=true,linkcolor=tealschool,urlcolor=tealschool]{hyperref}
+
+\definecolor{tealschool}{HTML}{0F766E}
+\definecolor{deepink}{HTML}{0F172A}
+\definecolor{mutedtext}{HTML}{475569}
+\definecolor{softmint}{HTML}{F0FDFA}
+\definecolor{softsky}{HTML}{EFF6FF}
+\definecolor{skyborder}{HTML}{0284C7}
+\definecolor{softamber}{HTML}{FFFBEB}
+\definecolor{amberborder}{HTML}{D97706}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{mutedtext}{\textbf{Math3D Studio} --- Cẩm nang sử dụng dành cho Giáo viên Toán}}
+\fancyfoot[L]{\small\textcolor{mutedtext}{Mở ứng dụng: \href{https://math3d-studio.vercel.app}{math3d-studio.vercel.app}}}
+\fancyfoot[R]{\small\textcolor{mutedtext}{Trang \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\titleformat{\section}{\Large\bfseries\color{tealschool}}{\thesection.}{0.5em}{}[\color{tealschool}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{deepink}}{\thesubsection}{0.5em}{}
+
+\newtcolorbox{meobox}[1][Mẹo nhỏ trên lớp]{
+  colback=softmint,
+  colframe=tealschool,
+  boxrule=0.7pt,
+  arc=4pt,
+  left=10pt,right=10pt,top=7pt,bottom=7pt,
+  breakable,
+  title=#1,
+  fonttitle=\bfseries\color{tealschool}
+}
+
+\newtcolorbox{luuybox}[1][Lưu ý quan trọng]{
+  colback=softamber,
+  colframe=amberborder,
+  boxrule=0.7pt,
+  arc=4pt,
+  left=10pt,right=10pt,top=7pt,bottom=7pt,
+  breakable,
+  title=#1,
+  fonttitle=\bfseries\color{amberborder}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlist[itemize]{itemsep=3pt,topsep=3pt,leftmargin=1.5em}
+\setlist[enumerate]{itemsep=4pt,topsep=3pt,leftmargin=1.6em}
+
+\begin{document}
+
+% ==================== TRANG ĐẦU ====================
+\begin{center}
+  {\color{tealschool}\rule{\textwidth}{2pt}}\\[0.5cm]
+  {\Huge\bfseries\color{deepink} CẨM NANG SỬ DỤNG}\\[0.2cm]
+  {\LARGE\bfseries\color{tealschool} MATH3D STUDIO}\\[0.25cm]
+  {\large\color{mutedtext} Dành cho Giáo viên Toán THPT (Không cần kiến thức tin học)}\\[0.4cm]
+  {\color{tealschool}\rule{\textwidth}{0.8pt}}
+\end{center}
+
+\vspace{0.2cm}
+\begin{tcolorbox}[colback=softsky,colframe=skyborder,boxrule=0.8pt,arc=4pt,left=12pt,right=12pt,top=9pt,bottom=9pt]
+  \textbf{\large Math3D Studio là gì?}\\[4pt]
+  Đây là một trang web \textbf{miễn phí}, \textbf{không cần cài đặt phần mềm}, giúp thầy/cô \textbf{vẽ và xoay hình không gian 3D, khối tròn xoay, tích phân và tọa độ $Oxyz$} ngay trên trình duyệt để học sinh dễ hình dung khi giảng bài.\\[4pt]
+  \textbf{Địa chỉ mở trên máy tính hoặc điện thoại:}\quad {\large\url{https://math3d-studio.vercel.app}}\\[2pt]
+  \textit{(Khuyên dùng trình duyệt Google Chrome hoặc Microsoft Edge trên máy tính kết nối máy chiếu/tivi.)}
+\end{tcolorbox}
+
+% ==================== 1. LÀM QUEN MÀN HÌNH ====================
+\section{Làm quen màn hình trong 1 phút}
+
+Khi mở trang web, thầy/cô sẽ thấy màn hình chia làm \textbf{4 khu vực rất rõ ràng}:
+
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{tealschool}}p{4.0cm} X@{}}
+  \toprule
+  Khu vực & Dùng để làm gì? \\
+  \midrule
+  Thanh trên cùng & Chọn \textbf{màu nền} (Sáng như sách giáo khoa, Bảng phấn xanh, hoặc Tối) và xem trạng thái hệ thống (\textbf{AI: Đã bật} là sẵn sàng dùng). \\
+  Cột bên trái & Nơi thầy/cô \textbf{chọn bài mẫu có sẵn}, \textbf{gõ đề bài mới}, hoặc \textbf{gửi ảnh chụp đề bài}. \\
+  Khung ở giữa & \textbf{Hình vẽ 3D tương tác} --- thầy/cô có thể xoay, phóng to, thu nhỏ. Phía dưới có thanh các nút bấm hỗ trợ trình chiếu. \\
+  Cột bên phải & Hiển thị \textbf{kết quả tính toán chính xác} và \textbf{lời giải từng bước}. Bấm vào bước nào thì hình ở giữa tự làm nổi bật bước đó. \\
+  \bottomrule
+\end{tabularx}
+
+\begin{luuybox}[Lần đầu mở web thấy chờ hơi lâu?]
+Nếu khoảng 15 phút không có ai dùng, hệ thống miễn phí sẽ tạm ``nghỉ''. Khi thầy/cô mở lại, trang có thể mất khoảng \textbf{30--50 giây} để khởi động. Chỉ cần chờ một lát rồi bấm tải lại trang (\textbf{F5}) là dùng mượt bình thường.
+\end{luuybox}
+
+% ==================== 2. 3 CÁCH ĐƯA BÀI TOÁN VÀO ====================
+\section{Ba cách đưa bài toán lên hình 3D}
+
+\subsection{Cách 1: Chọn nhanh 8 bài mẫu có sẵn (Nhanh nhất khi đứng lớp)}
+Thích hợp khi thầy/cô muốn minh họa ngay các dạng bài quen thuộc của chương trình Toán 11 và 12:
+\begin{enumerate}
+  \item Nhìn sang \textbf{cột bên trái}, mục \textbf{Thư viện đề mẫu}.
+  \item Bấm chọn nhóm bài: \textbf{Tất cả} / \textbf{Hình học} / \textbf{Tích phân} / \textbf{Oxyz}.
+  \item Bấm vào tên bài toán thầy/cô muốn dạy. Hình 3D, đáp số và lời giải sẽ hiện ra ngay lập tức.
+\end{enumerate}
+
+\textbf{Các bài mẫu đang có sẵn:}
+\begin{itemize}
+  \item \textbf{Hình học 11:} Chóp $S.ABCD$ có $SA \perp (ABCD)$; Chóp tứ giác đều $S.ABCD$; Lăng trụ đứng tam giác $ABC.A'B'C'$.
+  \item \textbf{Hình học 12:} Hình nón tròn xoay.
+  \item \textbf{Tích phân 12:} Khối tròn xoay $y = \sqrt{x}$ quanh $Ox$; Khối vành khăn giữa $y = \sqrt{x}$ và $y = x/2$; Diện tích hình phẳng giữa $y = 4 - x^2$ và $y = x$.
+  \item \textbf{Tọa độ $Oxyz$ (12):} Mặt phẳng $(P)$ và mặt cầu $(S)$ trong không gian.
+\end{itemize}
+
+\subsection{Cách 2: Gõ đề bài tiếng Việt}
+\begin{enumerate}
+  \item Xóa dòng chữ cũ trong ô \textbf{Nhập đề bài Toán THPT} ở cột bên trái.
+  \item Gõ đề bài như khi soạn Word bình thường.
+  \item Nếu cần ký hiệu toán học, thầy/cô \textbf{chỉ cần bấm vào các nút ký hiệu nhỏ ngay bên dưới ô nhập}: $\perp$, $\parallel$, $\angle$, $\triangle$, $\sqrt{\phantom{x}}$, $\pi$, $\int$, $^\circ$, $^2$, $^3$, $\Rightarrow$, $\in$, $\cap$, $\alpha$, $a\sqrt{2}$, $a\sqrt{3}/2$.
+  \item Bấm nút màu xanh \textbf{Dựng mô hình 3D} và chờ vài giây để hệ thống vẽ hình và viết lời giải.
+\end{enumerate}
+
+\begin{meobox}[Mẹo gõ đề để máy vẽ đúng ngay lần đầu]
+\begin{itemize}
+  \item Nói rõ \textbf{tên hình}, \textbf{dạng đáy} và \textbf{đường cao}. Ví dụ: \textit{``Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA $\perp$ (ABCD), SA = a$\sqrt{2}$. Gọi M là trung điểm SC.''}
+  \item Với bài \textbf{Tích phân}: ghi đủ công thức hàm số, hai cận từ mấy đến mấy và quay quanh trục nào ($Ox$ hay $Oy$).
+  \item Với bài \textbf{Oxyz}: ghi rõ tọa độ điểm, phương trình mặt phẳng hoặc tâm và bán kính mặt cầu.
+\end{itemize}
+\end{meobox}
+
+\subsection{Cách 3: Gửi ảnh chụp đề bài (Không cần gõ chữ)}
+Khi thầy/cô có sẵn đề trong sách giáo khoa, đề thi in giấy hoặc ảnh chụp trên điện thoại:
+\begin{enumerate}
+  \item Bấm vào \textbf{nút có biểu tượng bức ảnh} nằm ngay bên phải nút \textbf{Dựng mô hình 3D}.
+  \item Chọn tấm ảnh đề bài trong máy tính hoặc chụp trực tiếp bằng điện thoại.
+  \item Chờ vài giây: hệ thống sẽ \textbf{tự đọc chữ trong ảnh}, điền lại đề bài vào ô văn bản để thầy/cô kiểm tra, đồng thời \textbf{vẽ luôn hình 3D} và tính lời giải.
+\end{enumerate}
+
+\textbf{Để máy đọc ảnh chính xác nhất:}
+\begin{itemize}
+  \item Chụp thẳng góc, đủ sáng, không bị bóng tay che chữ hoặc công thức.
+  \item Nên cắt ảnh gọn đúng \textbf{1 câu bài tập} đang cần vẽ (tránh chụp cả trang có nhiều câu).
+  \item Ảnh thuộc dạng phổ biến (PNG, JPG, WebP) và dung lượng không quá lớn (dưới 8\,MB --- ảnh chụp điện thoại bình thường đều đạt).
+\end{itemize}
+
+% ==================== 3. ĐIỀU KHIỂN HÌNH 3D ====================
+\section{Cách xoay hình và dùng các nút khi giảng bài}
+
+\subsection{Thao tác chuột trên hình 3D}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4.6cm} X@{}}
+  \toprule
+  Thao tác & Kết quả trên màn hình \\
+  \midrule
+  Giữ chuột trái + kéo & \textbf{Xoay hình} 360 độ để học sinh nhìn từ mọi phía. \\
+  Lăn con lăn chuột & \textbf{Phóng to / Thu nhỏ} hình vẽ. \\
+  Giữ chuột phải + kéo & \textbf{Di chuyển} hình sang trái, phải, lên, xuống. \\
+  Dùng trên điện thoại/iPad & 1 ngón để xoay, 2 ngón chụm/mở để phóng to/thu nhỏ. \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Thanh nút bấm ở phía dưới khung hình}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries\color{tealschool}}p{3.6cm} X@{}}
+  \toprule
+  Tên nút / thanh & Công dụng khi đứng lớp \\
+  \midrule
+  Độ mờ & Kéo qua trái để hình trong suốt hơn, giúp học sinh nhìn rõ đường cao và góc bị che bên trong khối chóp. \\
+  Nét đứt động & \textit{(Hình học)} Khi bật, các cạnh bị khuất sẽ \textbf{tự động chuyển thành nét đứt} đúng theo góc thầy/cô đang xoay --- giống hệt vẽ trên bảng. \\
+  Góc $\perp$ & \textit{(Hình học)} Ẩn hoặc hiện ký hiệu góc vuông. \\
+  Nút Phát / $0^\circ$--$360^\circ$ & \textit{(Khối tròn xoay)} Cho hình tự động quay tạo khối 3D sinh động, hoặc kéo từng nấc để giải thích chậm cho học sinh. \\
+  Thanh $S(x)$ & \textit{(Tích phân)} Kéo để trượt mặt cắt dọc theo hình, giúp học sinh hiểu ý nghĩa diện tích mặt cắt $S(x)$. \\
+  Nhãn / Chú thích / Trục & Ẩn hoặc hiện nhanh tên đỉnh ($S, A, B\dots$), bảng giải thích màu sắc và hệ trục tọa độ. \\
+  Reset & Nếu xoay hình bị lệch hoặc mất hút, bấm nút này để đưa hình về vị trí đẹp ban đầu. \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Khai thác cột Lời giải bên phải}
+\begin{itemize}
+  \item Thay vì hiện cả bài cùng lúc làm học sinh rối mắt, thầy/cô có thể \textbf{bấm từng bước (1, 2, 3)} đến đâu giảng đến đó.
+  \item Khi bấm vào một bước, \textbf{đoạn thẳng hoặc góc của bước đó sẽ đổi màu nổi bật} trên hình 3D.
+  \item Nếu thấy dòng chữ \textbf{``Chiếu vuông góc mặt phẳng''}, hãy bấm vào: hình sẽ tự xoay thẳng mặt về phía học sinh để nhìn góc và thiết diện như hình phẳng 2D trong sách.
+\end{itemize}
+
+% ==================== 4. MÀU NỀN & GỢI Ý TIẾT DẠY ====================
+\section{Chọn màu nền phù hợp khi dạy học}
+
+Ở góc trên bên phải màn hình có 3 nút tròn nhỏ để đổi màu nền ngay lập tức:
+\begin{itemize}
+  \item \textbf{SGK Sáng:} Nền trắng như trang giấy. \textit{Rất phù hợp khi thầy/cô muốn chụp ảnh màn hình chèn vào giáo án Word, PowerPoint hoặc in phiếu bài tập.}
+  \item \textbf{Bảng phấn:} Nền xanh đậm, nét phấn trắng sáng. \textit{Khuyên dùng khi chiếu lên máy chiếu hoặc tivi lớn trong lớp học --- dịu mắt và dễ nhìn từ cuối lớp.}
+  \item \textbf{Studio Tối:} Nền xanh đen hiện đại. \textit{Rất nổi bật cho các bài khối tròn xoay, đồ thị tích phân và mặt cầu $Oxyz$.}
+\end{itemize}
+
+\begin{meobox}[Gợi ý một nhịp dạy học nhanh trong 5 phút]
+\begin{enumerate}
+  \item Chọn \textbf{Bảng phấn} cho dễ nhìn trên máy chiếu, phóng to cửa sổ trình duyệt hết màn hình (\textbf{F11}).
+  \item Chọn bài mẫu hoặc chụp ảnh bài tập trong sách rồi bấm gửi.
+  \item Xoay hình cho cả lớp quan sát toàn cảnh, kéo \textbf{Độ mờ} vừa phải và bật \textbf{Nét đứt động}.
+  \item Bấm lần lượt từng bước lời giải ở cột phải để chốt góc / đường cao / công thức tính.
+  \item Khi cần đưa hình vào đề cương, đổi sang màu \textbf{SGK Sáng} rồi chụp lại màn hình.
+\end{enumerate}
+\end{meobox}
+
+% ==================== 5. HỎI ĐÁP NHANH ====================
+\section{Mấy tình huống thường gặp \& cách xử lý}
+
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{4.8cm} X@{}}
+  \toprule
+  Tình huống & Cách xử lý đơn giản \\
+  \midrule
+  Mới mở trang bị quay chờ lâu hoặc báo chưa kết nối & Chờ khoảng 30--50 giây cho hệ thống khởi động lại, sau đó bấm tải lại trang (\textbf{F5}). \\
+  Chụp ảnh gửi lên nhưng báo lỗi không đọc được & Kiểm tra ảnh có bị mờ, tối, nghiêng quá hoặc chụp chung nhiều câu không. Chụp lại rõ nét hơn 1 câu rồi gửi lại. \\
+  Gõ đề xong nhưng hình vẽ chưa đúng ý & Kiểm tra lại xem đã ghi đủ tên hình, cạnh đáy, đường cao chưa; gõ rõ ràng hơn rồi bấm \textbf{Dựng mô hình 3D} lại. \\
+  Lỡ xoay hình bay mất khỏi khung nhìn & Bấm nút \textbf{Reset} ở thanh dưới cùng để hình quay về chính giữa. \\
+  Học sinh ngồi cuối lớp thấy hình hơi nhỏ & Lăn con lăn chuột về phía trước để phóng to, hoặc bấm phím \textbf{F11} để mở toàn màn hình. \\
+  \bottomrule
+\end{tabularx}
+
+\vfill
+\begin{center}
+  {\color{tealschool}\rule{0.55\textwidth}{0.6pt}}\\[4pt]
+  {\small\textcolor{mutedtext}{Chúc thầy/cô có những tiết học Toán thật sinh động cùng \textbf{Math3D Studio}!}}
+\end{center}
+
+\end{document}

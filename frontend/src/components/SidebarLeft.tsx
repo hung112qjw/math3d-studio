@@ -1,6 +1,6 @@
-import React, { useRef, useState } from 'react';
-import { Code2, ImagePlus, Loader2, Sparkles, X } from 'lucide-react';
-import { fetchPresetScene, solveProblemImage, solveProblemText } from '../api';
+import React, { useEffect, useRef, useState } from 'react';
+import { AlertCircle, Code2, ImagePlus, Loader2, Sparkles, X } from 'lucide-react';
+import { fetchPresetScene, isAbortError, solveProblemImage, solveProblemText } from '../api';
 import { useAppStore } from '../store';
 import { VIEWER_THEMES } from '../theme';
 import type { DomainType } from '../types';
@@ -9,6 +9,9 @@ interface SidebarLeftProps {
   onOpenDslEditor: () => void;
   onCloseDrawer?: () => void;
 }
+
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const ALLOWED_IMAGE_EXT_RE = /\.(png|jpe?g|webp|gif|bmp|heic|heif)$/i;
 
 const DOMAIN_TABS: { id: 'all' | DomainType; label: string }[] = [
   { id: 'all', label: 'Tất cả' },
@@ -41,25 +44,39 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
   const activePresetId = useAppStore((s) => s.activePresetId);
   const status = useAppStore((s) => s.status);
   const loading = useAppStore((s) => s.loading);
+  const loadingMessage = useAppStore((s) => s.loadingMessage);
+  const error = useAppStore((s) => s.error);
   const themeId = useAppStore((s) => s.themeId);
   const theme = VIEWER_THEMES[themeId];
 
   const setLoading = useAppStore((s) => s.setLoading);
+  const setLoadingMessage = useAppStore((s) => s.setLoadingMessage);
+  const beginRequest = useAppStore((s) => s.beginRequest);
   const setError = useAppStore((s) => s.setError);
   const applySolveResult = useAppStore((s) => s.applySolveResult);
 
   const [prompt, setPrompt] = useState(
     'Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA ⊥ (ABCD), SA = a√2. Gọi M là trung điểm SC.',
   );
+  const [localError, setLocalError] = useState<string | null>(null);
   const [domainFilter, setDomainFilter] = useState<'all' | DomainType>('all');
   const fileRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, []);
 
   const filteredPresets =
     domainFilter === 'all' ? presets : presets.filter((p) => p.domain === domainFilter);
 
   const insertSymbol = (sym: string) => {
     const el = textareaRef.current;
+    setLocalError(null);
     if (!el) {
       setPrompt((p) => p + sym);
       return;
@@ -76,53 +93,143 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
   };
 
   const handleSelectPreset = async (id: string) => {
-    setLoading(true);
+    abortRef.current?.abort();
+    abortRef.current = null;
+    const reqId = beginRequest();
+    setLocalError(null);
     setError(null);
+    setLoadingMessage('Đang tải đề bài mẫu...');
+    setLoading(true);
     try {
       const res = await fetchPresetScene(id);
+      if (useAppStore.getState().requestNonce !== reqId) return;
       applySolveResult(res, id);
       setPrompt(res.scene.problem_statement);
     } catch (err) {
+      if (useAppStore.getState().requestNonce !== reqId) return;
       setError(err instanceof Error ? err.message : 'Không tải được đề bài mẫu.');
     } finally {
-      setLoading(false);
+      if (useAppStore.getState().requestNonce === reqId) {
+        setLoading(false);
+      }
+    }
+  };
+
+  const submitTextProblem = async () => {
+    const cleaned = prompt.trim();
+    if (cleaned.length < 3) {
+      setLocalError('Vui lòng nhập đề bài tối thiểu 3 ký tự trước khi dựng mô hình.');
+      textareaRef.current?.focus();
+      return;
+    }
+    if (cleaned.length > 4000) {
+      setLocalError('Đề bài vượt quá 4.000 ký tự. Vui lòng rút gọn nội dung.');
+      textareaRef.current?.focus();
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const reqId = beginRequest();
+
+    setLocalError(null);
+    setError(null);
+    setLoadingMessage('Đang phân tích đề bài...');
+    setLoading(true);
+
+    try {
+      const res = await solveProblemText(cleaned, true, controller.signal);
+      if (controller.signal.aborted || useAppStore.getState().requestNonce !== reqId) return;
+      applySolveResult(res, null);
+    } catch (err) {
+      if (
+        isAbortError(err) ||
+        controller.signal.aborted ||
+        useAppStore.getState().requestNonce !== reqId
+      ) {
+        return;
+      }
+      setError(err instanceof Error ? err.message : 'Lỗi phân tích đề bài.');
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      if (useAppStore.getState().requestNonce === reqId) {
+        setLoading(false);
+      }
     }
   };
 
   const handleSolveText = async (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = prompt.trim();
-    if (cleaned.length < 3) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await solveProblemText(cleaned, true);
-      applySolveResult(res, null);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Lỗi phân tích đề bài.');
-    } finally {
-      setLoading(false);
-    }
+    if (loading) return;
+    await submitTextProblem();
   };
 
   const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    setLoading(true);
+
+    if (file.size === 0) {
+      setLocalError('Tệp ảnh rỗng (0 byte). Vui lòng chọn ảnh đề bài hợp lệ.');
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      setLocalError('Kích thước ảnh vượt quá giới hạn 8 MB. Vui lòng nén hoặc chọn ảnh nhỏ hơn.');
+      return;
+    }
+
+    const isImageMime = file.type.startsWith('image/');
+    const isOctetImage =
+      file.type === 'application/octet-stream' && ALLOWED_IMAGE_EXT_RE.test(file.name);
+    const hasImageExt = !file.type && ALLOWED_IMAGE_EXT_RE.test(file.name);
+    if (!isImageMime && !isOctetImage && !hasImageExt) {
+      setLocalError('Định dạng tệp không hợp lệ. Vui lòng chọn ảnh PNG, JPG, WebP hoặc GIF.');
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const reqId = beginRequest();
+
+    setLocalError(null);
     setError(null);
+    setLoadingMessage('Đang nhận diện ảnh đề bài...');
+    setLoading(true);
+
     try {
-      const res = await solveProblemImage(file, '');
+      const res = await solveProblemImage(file, '', controller.signal);
+      if (controller.signal.aborted || useAppStore.getState().requestNonce !== reqId) return;
       applySolveResult(res, null);
       if (res.scene.problem_statement) setPrompt(res.scene.problem_statement);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Không nhận diện được ảnh.');
+      if (
+        isAbortError(err) ||
+        controller.signal.aborted ||
+        useAppStore.getState().requestNonce !== reqId
+      ) {
+        return;
+      }
+      setError(err instanceof Error ? err.message : 'Không nhận diện được ảnh đề bài.');
     } finally {
-      setLoading(false);
-      e.target.value = '';
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+      }
+      if (useAppStore.getState().requestNonce === reqId) {
+        setLoading(false);
+      }
     }
   };
 
   const hasVision = Boolean(status?.providers.find((p) => p.id === 'gemini' && p.configured));
+  const errorBoxStyle = {
+    backgroundColor: theme.isLight ? 'rgba(220, 38, 38, 0.08)' : 'rgba(248, 113, 113, 0.14)',
+    borderColor: theme.isLight ? 'rgba(220, 38, 38, 0.35)' : 'rgba(248, 113, 113, 0.4)',
+    color: theme.isLight ? '#991b1b' : '#fecaca',
+  };
 
   return (
     <aside
@@ -152,6 +259,28 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
         </div>
       )}
 
+      {/* Mobile-drawer-only server/request error banner (§3.2 Single-Error-Banner Contract) */}
+      {error && onCloseDrawer && (
+        <div
+          role="alert"
+          className="mx-4 mt-3 rounded-lg border px-3 py-2 text-[11px] leading-relaxed flex items-start justify-between gap-2 lg:hidden"
+          style={errorBoxStyle}
+        >
+          <span className="flex items-start gap-1.5 min-w-0">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span className="break-words">{error}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-[11px] underline shrink-0 cursor-pointer"
+            style={{ color: errorBoxStyle.color }}
+          >
+            Ẩn
+          </button>
+        </div>
+      )}
+
       {/* Problem Input */}
       <form
         onSubmit={handleSolveText}
@@ -177,21 +306,33 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
           ref={textareaRef}
           id="problem-input"
           value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
+          onChange={(e) => {
+            setPrompt(e.target.value);
+            if (localError) setLocalError(null);
+          }}
+          onKeyDown={(e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+              e.preventDefault();
+              if (!loading) {
+                void submitTextProblem();
+              }
+            }
+          }}
           rows={3}
           placeholder="Ví dụ: Tính thể tích khối tròn xoay y = √x, y = 0, x = 1, x = 4 quanh trục Ox..."
           className="w-full rounded-lg border px-3 py-2 text-xs focus:outline-none resize-none leading-relaxed"
           style={{
             backgroundColor: theme.cardBg,
-            borderColor: theme.cardBorder,
+            borderColor: localError ? errorBoxStyle.borderColor : theme.cardBorder,
             color: theme.textPrimary,
           }}
         />
 
         {/* Quick Math Symbol Toolbar */}
         <div className="space-y-1">
-          <div className="text-[10px] font-medium" style={{ color: theme.textMuted }}>
-            Chèn nhanh ký hiệu toán học
+          <div className="flex items-center justify-between gap-2 text-[10px] font-medium" style={{ color: theme.textMuted }}>
+            <span>Chèn nhanh ký hiệu toán học</span>
+            <span className="hidden sm:inline font-mono opacity-80">Ctrl+Enter để gửi</span>
           </div>
           <div className="flex flex-wrap gap-1">
             {MATH_SYMBOLS.map((s) => (
@@ -213,11 +354,33 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
           </div>
         </div>
 
+        {/* Inline form-local validation error */}
+        {localError && (
+          <div
+            role="alert"
+            className="rounded-lg border px-2.5 py-1.5 text-[11px] leading-relaxed flex items-start justify-between gap-2"
+            style={errorBoxStyle}
+          >
+            <span className="flex items-start gap-1.5 min-w-0">
+              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <span>{localError}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setLocalError(null)}
+              className="text-[10px] underline shrink-0 cursor-pointer"
+              style={{ color: errorBoxStyle.color }}
+            >
+              Ẩn
+            </button>
+          </div>
+        )}
+
         <div className="flex items-center gap-2 pt-0.5">
           <button
             type="submit"
             disabled={loading}
-            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold text-xs py-2 px-3 transition-opacity hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-lg font-semibold text-xs py-2 px-3 transition-opacity hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             style={{
               backgroundColor: theme.accent,
               color: theme.isLight ? '#ffffff' : '#0f172a',
@@ -237,22 +400,41 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
           <button
             type="button"
             disabled={loading}
+            aria-label="Tải ảnh đề bài OCR"
             onClick={() => fileRef.current?.click()}
             title={
               hasVision
-                ? 'Chụp / tải ảnh đề bài (Gemini OCR)'
+                ? 'Chụp / tải ảnh đề bài (Gemini OCR, tối đa 8 MB)'
                 : 'Cần GEMINI_API_KEY trong backend/.env để bật OCR ảnh'
             }
-            className="inline-flex items-center justify-center rounded-lg border p-2 transition-opacity hover:opacity-80 cursor-pointer"
+            className="shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             style={{
               backgroundColor: theme.cardBg,
               borderColor: theme.cardBorder,
               color: theme.textSecondary,
             }}
           >
-            <ImagePlus className="w-4 h-4" />
+            <ImagePlus className="w-3.5 h-3.5" />
+            <span>Ảnh OCR</span>
           </button>
         </div>
+
+        {/* Explicit loading status message */}
+        {loading && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] font-medium"
+            style={{
+              backgroundColor: theme.accentSoft,
+              borderColor: theme.cardBorder,
+              color: theme.accent,
+            }}
+          >
+            <Loader2 className="w-3.5 h-3.5 animate-spin shrink-0" />
+            <span>{loadingMessage ?? 'Đang xử lý đề bài...'}</span>
+          </div>
+        )}
       </form>
 
       {/* Preset Library */}

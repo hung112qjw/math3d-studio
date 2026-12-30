@@ -1,0 +1,300 @@
+% !TEX program = xelatex
+% Biên dịch bằng XeLaTeX hoặc LuaLaTeX (khuyên dùng Overleaf: chọn Compiler = XeLaTeX)
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[vietnamese]{babel}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \defaultfontfeatures{Ligatures=TeX}
+  \setmainfont{DejaVu Serif}
+  \setsansfont{DejaVu Sans}
+  \setmonofont{DejaVu Sans Mono}
+\fi
+
+\usepackage[a4paper,top=2.2cm,bottom=2.2cm,left=2cm,right=2cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage[colorlinks=true,linkcolor=brandblue,urlcolor=brandblue]{hyperref}
+
+% Bảng màu học thuật
+\definecolor{brandblue}{HTML}{0284C7}
+\definecolor{branddark}{HTML}{0F172A}
+\definecolor{brandmuted}{HTML}{475569}
+\definecolor{brandsoft}{HTML}{EFF6FF}
+\definecolor{brandborder}{HTML}{BAE6FD}
+\definecolor{accentamber}{HTML}{D97706}
+\definecolor{accentgreen}{HTML}{047857}
+\definecolor{codebg}{HTML}{F8FAFC}
+
+% Header & Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{brandmuted}{\textbf{Math3D Studio} --- Hướng dẫn sử dụng \& Tóm tắt chức năng}}
+\fancyhead[R]{\small\textcolor{brandmuted}{Toán THPT (11--12)}}
+\fancyfoot[L]{\small\textcolor{brandmuted}{\href{https://math3d-studio.vercel.app}{math3d-studio.vercel.app}}}
+\fancyfoot[R]{\small\textcolor{brandmuted}{Trang \thepage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% Tiêu đề mục
+\titleformat{\section}{\Large\bfseries\color{branddark}}{\thesection.}{0.6em}{}[\color{brandborder}\titlerule]
+\titleformat{\subsection}{\large\bfseries\color{brandblue}}{\thesubsection}{0.5em}{}
+
+% Hộp ghi chú
+\newtcolorbox{infobox}[1][]{
+  colback=brandsoft,
+  colframe=brandblue,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=10pt,right=10pt,top=7pt,bottom=7pt,
+  breakable,
+  title=#1,
+  fonttitle=\bfseries\color{branddark},
+  coltitle=branddark,
+  attach title to upper={\par\medskip}
+}
+
+\newtcolorbox{tipbox}[1][]{
+  colback=codebg,
+  colframe=accentamber,
+  boxrule=0.6pt,
+  arc=3pt,
+  left=10pt,right=10pt,top=7pt,bottom=7pt,
+  breakable,
+  title=#1,
+  fonttitle=\bfseries\color{accentamber},
+  attach title to upper={\par\medskip}
+}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist[itemize]{itemsep=2pt,topsep=3pt,leftmargin=1.4em}
+\setlist[enumerate]{itemsep=3pt,topsep=3pt,leftmargin=1.6em}
+
+\begin{document}
+
+% ==================== TRANG BÌA / HEADER ====================
+\begin{center}
+  {\color{brandblue}\rule{\textwidth}{1.5pt}}\\[0.7cm]
+  {\Huge\bfseries\color{branddark} MATH3D STUDIO}\\[0.25cm]
+  {\Large\color{brandmuted} Tài liệu Hướng dẫn Sử dụng \& Tóm tắt Chức năng}\\[0.2cm]
+  {\normalsize\itshape Nền tảng trực quan hóa Hình học Không gian, Tích phân 3D và Giải tích $Oxyz$ cho học sinh THPT}\\[0.5cm]
+  {\color{brandblue}\rule{\textwidth}{0.8pt}}
+\end{center}
+
+\vspace{0.3cm}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+  \textbf{Ứng dụng trực tuyến (Web App):} & \url{https://math3d-studio.vercel.app} \\
+  \textbf{Máy chủ Backend (API):} & \url{https://math3d-studio-api.onrender.com} \\
+  \textbf{Mã nguồn (GitHub):} & \url{https://github.com/hung112qjw/math3d-studio} \\
+  \textbf{Phiên bản:} & 0.1.0 (Production -- Free Tier \$0/tháng) \\
+  \textbf{Đối tượng sử dụng:} & Học sinh THPT (Lớp 11--12), Giáo viên Toán \\
+\end{tabular}
+\end{center}
+
+\vspace{0.3cm}
+\tableofcontents
+\vspace{0.3cm}
+
+% ==================== 1. TỔNG QUAN ====================
+\section{Tổng quan \& Kiến trúc Hệ thống}
+
+\textbf{Math3D Studio} là ứng dụng web theo hướng \emph{Neuro-Symbolic}: kết hợp \textbf{AI đa nhà cung cấp} (để hiểu đề bài tiếng Việt tự nhiên và nhận diện ảnh đề bài) với \textbf{lõi tính toán ký hiệu SymPy} (để đảm bảo độ chính xác toán học) và \textbf{bộ dựng 3D tương tác Three.js / React Three Fiber}.
+
+\subsection{Sơ đồ luồng xử lý dữ liệu}
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.8cm and 0.9cm,
+  box/.style={rectangle,rounded corners=3pt,draw=brandblue,fill=brandsoft,minimum width=2.7cm,minimum height=1.0cm,align=center,font=\small\bfseries,text=branddark},
+  ai/.style={rectangle,rounded corners=3pt,draw=accentamber,fill=codebg,minimum width=2.7cm,minimum height=1.0cm,align=center,font=\small\bfseries,text=branddark},
+  out/.style={rectangle,rounded corners=3pt,draw=accentgreen,fill=codebg,minimum width=2.7cm,minimum height=1.0cm,align=center,font=\small\bfseries,text=branddark},
+  arr/.style={-{Stealth[length=2.2mm]},thick,brandmuted}
+]
+  \node[box] (in) {Đề bài / Ảnh /\\JSON DSL};
+  \node[ai,right=of in] (router) {AI Router /\\Local Parser};
+  \node[box,right=of router] (sympy) {SymPy Kernel\\\& Cache SHA-256};
+  \node[out,right=of sympy] (ui) {Mô hình 3D +\\Lời giải KaTeX};
+  \draw[arr] (in) -- (router);
+  \draw[arr] (router) -- (sympy);
+  \draw[arr] (sympy) -- (ui);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Công nghệ chính}
+\begin{itemize}
+  \item \textbf{Frontend (Vercel Hobby):} Vite, React, TypeScript, Tailwind CSS, Three.js / React Three Fiber / Drei, KaTeX, Zustand.
+  \item \textbf{Backend (Render Free, Docker):} Python FastAPI, SymPy, NumPy, Pydantic v2, SQLite SHA-256 Cache (hỗ trợ tùy chọn Upstash Redis).
+  \item \textbf{AI Router (ưu tiên tự động):} Google Gemini (\texttt{gemini-3.5-flash-lite}, có Vision OCR) $\rightarrow$ Groq (\texttt{llama-3.3-70b-versatile}) $\rightarrow$ OpenRouter (\texttt{deepseek-chat-v3:free}). Nếu không có API key hoặc lỗi mạng, hệ thống tự động chuyển về \textbf{Bộ phân tích cục bộ (Local Parser)} để vẫn dựng được mô hình.
+\end{itemize}
+
+\begin{tipbox}[Lưu ý khi mở lần đầu trên Render Free]
+Gói Render Free sẽ tự ngủ sau khoảng 15 phút không có truy cập. Lần mở đầu tiên sau khi ngủ có thể mất \textbf{30--50 giây} để máy chủ backend thức dậy; các lần thao tác tiếp theo phản hồi nhanh bình thường.
+\end{tipbox}
+
+% ==================== 2. TÓM TẮT CHỨC NĂNG ====================
+\section{Tóm tắt các Chức năng Chính}
+
+Giao diện Math3D Studio gồm \textbf{3 vùng làm việc chính} (trên điện thoại/màn hình nhỏ tự thu gọn thành ngăn kéo \emph{Drawer}):
+\begin{enumerate}
+  \item \textbf{Thanh trên cùng (Top Bar):} Tên ứng dụng, bộ chuyển đổi \textbf{3 bảng màu quan sát} (\emph{SGK Sáng}, \emph{Bảng phấn}, \emph{Studio Tối}), và nút trạng thái \textbf{AI: Đã bật / Local · Thêm API}.
+  \item \textbf{Cột trái (Sidebar):} Ô nhập đề bài, thanh \textbf{chèn nhanh ký hiệu toán học}, nút \textbf{Dựng mô hình 3D}, nút \textbf{tải ảnh đề bài (Gemini OCR)}, nút mở trình soạn thảo \textbf{JSON DSL}, và \textbf{Thư viện 8 đề mẫu THPT} (lọc theo \emph{Tất cả / Hình học / Tích phân / Oxyz}).
+  \item \textbf{Khung giữa (Viewport 3D) \& Thanh HUD đáy:} Quan sát mô hình 3D tương tác (xoay, phóng to/thu nhỏ, kéo), di chuột xem thông tin điểm, thanh điều khiển \textbf{Độ mờ X-Ray}, \textbf{Nét đứt động}, \textbf{Góc vuông $\perp$}, \textbf{Nhãn}, \textbf{Chú thích}, \textbf{Trục tọa độ}, và các thanh trượt riêng cho Tích phân (\textbf{góc quay $0^\circ$--$360^\circ$}, \textbf{mặt cắt $S(x)$}).
+  \item \textbf{Cột phải (Panel Lời giải):} Hiển thị nguồn xử lý (\emph{Đề mẫu SymPy}, \emph{Cache SHA-256}, \emph{Gemini AI + SymPy},...), các \textbf{kết quả tính toán SymPy} (kèm công thức \LaTeX/KaTeX), và \textbf{lời giải từng bước tương tác} (có nút \emph{Chiếu vuông góc mặt phẳng}).
+\end{enumerate}
+
+\subsection{Bảng đối chiếu chức năng theo nhóm}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.8cm} X p{3.0cm}@{}}
+  \toprule
+  Nhóm chức năng & Mô tả chi tiết & Yêu cầu \\
+  \midrule
+  Thư viện đề mẫu & 8 bài toán THPT kinh điển thuộc Hình học 11--12, Tích phân 3D và $Oxyz$; bấm là dựng ngay. & Offline 100\% \\
+  Nhập đề tiếng Việt & Nhập đề tự nhiên kèm thanh chèn nhanh ký hiệu ($\perp, \parallel, \angle, \triangle, \sqrt{}, \pi, \int, ^\circ, ^2, ^3, \Rightarrow, \in, \cap, \alpha$). & Local hoặc AI \\
+  Nhận diện ảnh (OCR) & Chụp hoặc tải ảnh đề bài (PNG, JPG, WebP; tối đa 8\,MB) để trích xuất và dựng hình 3D. & Cần \texttt{GEMINI\_API\_KEY} \\
+  JSON DSL Editor & Xem và chỉnh sửa trực tiếp cấu trúc DSL dạng JSON rồi biên dịch qua SymPy Kernel. & Offline / API \\
+  Nét đứt động & Tự động tính toán và vẽ nét đứt cho các cạnh bị che khuất theo đúng góc xoay camera. & Hình học không gian \\
+  Ký hiệu góc vuông & Ẩn/hiện ký hiệu góc vuông $\perp$ trực quan trên mô hình 3D. & Hình học không gian \\
+  Độ mờ X-Ray & Thanh trượt điều chỉnh độ trong suốt mặt ($0.05$--$0.85$) để nhìn xuyên bên trong khối. & Mọi mô hình 3D \\
+  Khối tròn xoay & Phát/tạm dừng animation quay $0^\circ \rightarrow 360^\circ$ hoặc kéo thủ công từng góc $2^\circ$. & Tích phân tròn xoay \\
+  Mặt cắt $S(x)$ & Thanh trượt quét mặt cắt $S(x)$ dọc theo đoạn $[a;b]$ để hình dung tích phân. & Mọi bài Tích phân \\
+  Lời giải từng bước & Bấm từng bước để tô sáng cạnh/mặt/góc tương ứng; hỗ trợ \emph{Chiếu vuông góc mặt phẳng}. & Có sẵn theo đề \\
+  3 bảng màu quan sát & \emph{SGK Sáng} (nền giấy), \emph{Bảng phấn} (xanh đậm), \emph{Studio Tối} (tương phản cao). & Có sẵn \\
+  Bộ nhớ đệm SHA-256 & Cache kết quả đã giải bằng AI để lần nhập lại trả kết quả gần như tức thì. & SQLite / Redis \\
+  \bottomrule
+\end{tabularx}
+
+% ==================== 3. THƯ VIỆN ĐỀ MẪU ====================
+\section{Thư viện 8 Đề mẫu THPT (Offline 100\%)}
+
+\begin{tabularx}{\textwidth}{@{}p{0.6cm} >{\bfseries}p{4.6cm} p{2.0cm} p{1.6cm} X@{}}
+  \toprule
+  STT & Tên bài mẫu & Nhóm & Lớp & Trọng tâm trực quan hóa \\
+  \midrule
+  1 & Chóp $S.ABCD$ có $SA \perp (ABCD)$ & Hình học & Lớp 11 & Góc giữa đường thẳng $AM$ và $(ABCD)$, đường trung bình $MO$. \\
+  2 & Chóp tứ giác đều $S.ABCD$ & Hình học & Lớp 11 & Chân đường cao $O$, góc cạnh bên $\widehat{SCO}$. \\
+  3 & Lăng trụ đứng tam giác $ABC.A'B'C'$ & Hình học & Lớp 11 & Thiết diện $(A'BC)$ và góc nhị diện $\widehat{A'MA}$. \\
+  4 & Hình nón tròn xoay & Hình học & Lớp 12 & Đường sinh $l$, diện tích xung quanh $S_{xq}$, thể tích $V$. \\
+  5 & Khối tròn xoay $y = \sqrt{x}$ quanh $Ox$ & Tích phân & Lớp 12 & $V = \pi \int_1^4 (\sqrt{x})^2\,dx = \frac{15\pi}{2}$. \\
+  6 & Khối vành khăn $y = \sqrt{x}$ và $y = x/2$ & Tích phân & Lớp 12 & Miền phẳng quay trên $[0;4]$, $V = \frac{8\pi}{3}$. \\
+  7 & Diện tích giữa $y = 4 - x^2$ và $y = x$ & Tích phân & Lớp 12 & Diện tích phẳng $S = \int_{-2}^{1.56} |(4-x^2)-x|\,dx$. \\
+  8 & Mặt phẳng $(P)$ \& Mặt cầu $(S)$ & $Oxyz$ & Lớp 12 & Tâm $I(1;-1;2)$, $R=3$, khoảng cách $d(I,(P))=0$. \\
+  \bottomrule
+\end{tabularx}
+
+% ==================== 4. HƯỚNG DẪN SỬ DỤNG ====================
+\section{Hướng dẫn Sử dụng từng Bước}
+
+\subsection{Cách 1: Học nhanh với Đề mẫu}
+\begin{enumerate}
+  \item Mở trình duyệt tại \url{https://math3d-studio.vercel.app} và chờ thanh trên cùng hiện \textbf{AI: Đã bật}.
+  \item Ở cột trái, chọn tab \textbf{Hình học}, \textbf{Tích phân} hoặc \textbf{Oxyz} để lọc danh sách đề mẫu.
+  \item Bấm vào 1 đề bài (ví dụ: \emph{Chóp $S.ABCD$ có $SA \perp (ABCD)$}). Mô hình 3D, chỉ số SymPy và lời giải sẽ hiện ngay.
+  \item Kéo chuột trái để xoay hình, cuộn con lăn để phóng to/thu nhỏ, kéo chuột phải để dịch chuyển khung nhìn.
+  \item Ở cột phải, bấm lần lượt từng bước \textbf{1, 2, 3} để xem cạnh/góc được tô sáng; bấm \textbf{Chiếu vuông góc mặt phẳng} nếu có để đưa camera về góc nhìn trực giao dễ hình dung nhất.
+\end{enumerate}
+
+\subsection{Cách 2: Nhập đề bài mới bằng văn bản}
+\begin{enumerate}
+  \item Xóa nội dung cũ trong ô \textbf{Nhập đề bài Toán THPT} ở cột trái.
+  \item Gõ đề bài tiếng Việt rõ ràng. Dùng thanh \textbf{Chèn nhanh ký hiệu toán học} để chèn các ký tự $\perp, \parallel, \angle, \sqrt{}, \pi, \int, ^2, ^3, a\sqrt{2}, a\sqrt{3}/2$.
+  \item Bấm \textbf{Dựng mô hình 3D}. Hệ thống sẽ tự kiểm tra cache SHA-256 trước; nếu chưa có sẽ gọi Gemini AI sinh JSON DSL, kiểm chứng qua SymPy Kernel (kèm vòng tự sửa lỗi nếu DSL chưa hợp lệ) và hiển thị kết quả.
+\end{enumerate}
+
+\begin{infobox}[Mẹo viết đề bài để AI dựng hình chính xác nhất]
+\begin{itemize}
+  \item Ghi rõ loại hình và giả thiết vuông góc/đều: \emph{``Cho hình chóp $S.ABCD$ có đáy là hình vuông cạnh $a$, $SA \perp (ABCD)$, $SA = a\sqrt{2}$''}.
+  \item Với bài Tích phân, nêu đầy đủ các hàm số, cận $[a;b]$ và trục quay ($Ox$ hoặc $Oy$).
+  \item Với bài $Oxyz$, viết rõ tọa độ điểm $A(x;y;z)$, phương trình mặt phẳng $ax+by+cz+d=0$, hoặc tâm và bán kính mặt cầu.
+\end{itemize}
+\end{infobox}
+
+\subsection{Cách 3: Chụp / tải ảnh đề bài (Gemini Vision OCR)}
+\begin{enumerate}
+  \item Bấm nút biểu tượng \textbf{Ảnh} ngay cạnh nút \textbf{Dựng mô hình 3D}.
+  \item Chọn tệp ảnh định dạng \textbf{PNG, JPG hoặc WebP} (dung lượng tối đa \textbf{8\,MB}, chụp rõ nét và đủ sáng).
+  \item Chờ backend gọi Gemini Vision OCR nhận diện đề bài, sinh JSON DSL và dựng mô hình 3D tự động.
+\end{enumerate}
+
+\subsection{Cách 4: Sử dụng thanh điều khiển Viewport HUD}
+\begin{itemize}
+  \item \textbf{Độ mờ:} Kéo thanh trượt ($0.05$--$0.85$) để làm mờ mặt đa diện, giúp quan sát rõ đường cao và góc bên trong.
+  \item \textbf{Nét đứt động} \emph{(chỉ hiện ở Hình học không gian):} Bật để nét khuất tự động cập nhật khi bạn xoay camera.
+  \item \textbf{Góc $\perp$} \emph{(chỉ hiện ở Hình học không gian):} Bật/tắt ký hiệu góc vuông.
+  \item \textbf{Nút Phát/Dừng \& thanh $0^\circ$--$360^\circ$} \emph{(chỉ hiện ở Khối tròn xoay):} Minh họa sinh động quá trình miền phẳng quay quanh trục tạo thành khối 3D.
+  \item \textbf{Thanh $S(x)$} \emph{(chỉ hiện ở Tích phân):} Quét mặt cắt ngang dọc theo trục hoành.
+  \item \textbf{Nhãn / Chú thích / Trục:} Ẩn hoặc hiện nhanh tên đỉnh, bảng chú giải màu sắc và hệ trục tọa độ.
+  \item \textbf{Reset:} Đưa góc nhìn camera về vị trí mặc định ban đầu.
+\end{itemize}
+
+\subsection{Cách 5: Chế độ nâng cao --- JSON DSL Editor}
+Dành cho giáo viên hoặc người dùng muốn tùy chỉnh chính xác tọa độ/cạnh/góc:
+\begin{enumerate}
+  \item Bấm nút \textbf{JSON DSL} ở góc trên phải của ô nhập đề bài.
+  \item Chỉnh sửa các trường dữ liệu JSON (đỉnh, ràng buộc, bước giải, màu sắc, hàm số tích phân...).
+  \item Bấm biên dịch để backend gọi \texttt{POST /api/compile-dsl} xác thực bằng SymPy và cập nhật ngay lên Viewport 3D.
+\end{enumerate}
+
+% ==================== 5. BẢNG MÀU & API ====================
+\section{Tùy biến Bảng màu \& Danh sách API Backend}
+
+\subsection{3 bảng màu quan sát}
+\begin{tabularx}{\textwidth}{@{}>{\bfseries}p{3.2cm} p{2.8cm} X@{}}
+  \toprule
+  Bảng màu & Nền Canvas & Phù hợp khi \\
+  \midrule
+  SGK Sáng (\texttt{paper}) & \texttt{\#f3f6fb} & Đọc ban ngày, chụp ảnh chèn báo cáo hoặc giáo án in ấn. \\
+  Bảng phấn (\texttt{chalkboard}) & \texttt{\#0f2b27} & Trình chiếu trên lớp học, cảm giác phấn trắng bảng xanh quen thuộc. \\
+  Studio Tối (\texttt{studio}) & \texttt{\#121a2b} & Làm việc ban đêm, tăng độ tương phản cho đường cong và khối tròn xoay. \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Danh sách Endpoints API Backend}
+\begin{tabularx}{\textwidth}{@{}>{\ttfamily\bfseries}p{1.6cm} >{\ttfamily}p{4.6cm} X@{}}
+  \toprule
+  \textrm{\textbf{Method}} & \textrm{\textbf{Endpoint}} & Mô tả \\
+  \midrule
+  GET & /api/health & Kiểm tra máy chủ còn sống (\texttt{\{"status":"ok"\}}). \\
+  GET & /api/status & Trạng thái AI providers (Gemini/Groq/OpenRouter) và cache backend. \\
+  GET & /api/presets & Lấy danh sách tóm tắt 8 đề mẫu THPT. \\
+  GET & /api/presets/\{id\} & Biên dịch và trả về dữ liệu 3D + lời giải của 1 đề mẫu. \\
+  POST & /api/solve/text & Giải đề bài văn bản (Cache SHA-256 $\rightarrow$ AI Router $\rightarrow$ Local fallback). \\
+  POST & /api/solve/image & Nhận diện ảnh đề bài bằng Gemini Vision OCR (giới hạn 8\,MB). \\
+  POST & /api/compile-dsl & Biên dịch trực tiếp JSON DSL qua SymPy Kernel. \\
+  DELETE & /api/cache & Xóa toàn bộ các mục đã lưu trong bộ nhớ đệm. \\
+  \bottomrule
+\end{tabularx}
+
+% ==================== 6. XỬ LÝ SỰ CỐ ====================
+\section{Xử lý Sự cố Thường gặp \& Lưu ý Bảo mật}
+
+\begin{itemize}
+  \item \textbf{Chờ lâu khi mới mở app / hiện lỗi không kết nối được Backend:} Render Free đang ``thức dậy'' sau 15 phút ngủ. Chờ 30--50 giây rồi tải lại trang (\texttt{F5}), hoặc mở trước \url{https://math3d-studio-api.onrender.com/api/health}.
+  \item \textbf{Tải ảnh OCR báo lỗi 503 hoặc 413:} Kiểm tra ảnh có đúng định dạng PNG/JPG/WebP và dung lượng nhỏ hơn \textbf{8\,MB} hay không; đảm bảo backend đã cấu hình \texttt{GEMINI\_API\_KEY}.
+  \item \textbf{Đề bài phức tạp chưa vẽ đúng ý:} Hãy viết lại rõ giả thiết (ví dụ nêu cạnh đáy, đường cao, điểm trung điểm) hoặc chuyển sang chỉnh trực tiếp trong \textbf{JSON DSL}.
+  \item \textbf{Bảo mật triển khai:} Không bao giờ đưa file \texttt{backend/.env} lên GitHub. Hệ thống đã cấu hình \texttt{CORS\_ORIGINS} khóa chặt theo đúng domain Vercel \texttt{https://math3d-studio.vercel.app}.
+  \item \textbf{Chạy Offline trên máy cá nhân:} Mở file \texttt{D:\textbackslash math3d-studio\textbackslash start-local.bat} để khởi chạy đồng thời Backend (\texttt{127.0.0.1:8000}) và Frontend (\texttt{localhost:5173}).
+\end{itemize}
+
+\vfill
+\begin{center}
+  {\color{brandborder}\rule{0.6\textwidth}{0.6pt}}\\[4pt]
+  {\small\textcolor{brandmuted}{Biên soạn từ mã nguồn thực tế \texttt{D:\textbackslash math3d-studio} --- Math3D Studio.}}
+\end{center}
+
+\end{document}

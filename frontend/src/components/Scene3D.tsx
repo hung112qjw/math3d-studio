@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Grid, Html, Line, OrbitControls } from '@react-three/drei';
+import { ChevronUp, List } from 'lucide-react';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import { useAppStore } from '../store';
@@ -214,7 +215,7 @@ const AngleArc: React.FC<{
   return (
     <group>
       <Line points={arcPoints} color={arcColor} lineWidth={highlighted ? 3.8 : 2.6} />
-      <Html position={labelPos} center distanceFactor={10} zIndexRange={[10, 0]}>
+      <Html position={labelPos} center zIndexRange={[5, 0]}>
         <div
           className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold whitespace-nowrap pointer-events-none select-none border shadow-sm"
           style={{
@@ -276,7 +277,7 @@ const AxisMarkers: React.FC<{ length?: number; theme: ViewerTheme }> = ({ length
       ))}
 
       {/* Origin & axis labels */}
-      <Html position={[-0.22, -0.22, -0.22]} center>
+      <Html position={[-0.28, -0.22, -0.28]} center zIndexRange={[4, 0]}>
         <span
           className="text-[11px] font-semibold italic select-none pointer-events-none px-0.5 rounded"
           style={labelStyle(theme.textSecondary)}
@@ -284,7 +285,7 @@ const AxisMarkers: React.FC<{ length?: number; theme: ViewerTheme }> = ({ length
           O
         </span>
       </Html>
-      <Html position={[length + 0.36, 0, 0]} center>
+      <Html position={[length + 0.36, 0, 0]} center zIndexRange={[4, 0]}>
         <span
           className="text-sm font-bold italic select-none pointer-events-none px-0.5 rounded"
           style={labelStyle(theme.axisX)}
@@ -292,7 +293,7 @@ const AxisMarkers: React.FC<{ length?: number; theme: ViewerTheme }> = ({ length
           x
         </span>
       </Html>
-      <Html position={[0, length + 0.36, 0]} center>
+      <Html position={[0, length + 0.36, 0]} center zIndexRange={[4, 0]}>
         <span
           className="text-sm font-bold italic select-none pointer-events-none px-0.5 rounded"
           style={labelStyle(theme.axisY)}
@@ -300,7 +301,7 @@ const AxisMarkers: React.FC<{ length?: number; theme: ViewerTheme }> = ({ length
           y
         </span>
       </Html>
-      <Html position={[0, 0, length + 0.36]} center>
+      <Html position={[0, 0, length + 0.36]} center zIndexRange={[4, 0]}>
         <span
           className="text-sm font-bold italic select-none pointer-events-none px-0.5 rounded"
           style={labelStyle(theme.axisZ)}
@@ -488,7 +489,7 @@ const InteractivePoint: React.FC<{
 
       {/* Regular vertex label */}
       {showLabel && !hovered && (
-        <Html position={labelOffset} center distanceFactor={10} zIndexRange={[20, 0]}>
+        <Html position={labelOffset} center zIndexRange={[5, 0]}>
           <div
             className="px-1.5 py-0.5 rounded-md text-xs font-bold pointer-events-none select-none shadow-sm border"
             style={{
@@ -504,7 +505,7 @@ const InteractivePoint: React.FC<{
 
       {/* Hover coordinate tooltip */}
       {hovered && (
-        <Html position={[position[0], position[1] + 0.42, position[2]]} center zIndexRange={[40, 0]}>
+        <Html position={[position[0], position[1] + 0.42, position[2]]} center zIndexRange={[8, 0]}>
           <div
             className="px-2 py-1 rounded-lg text-[11px] font-mono font-semibold whitespace-nowrap pointer-events-none select-none shadow-md border"
             style={{
@@ -766,7 +767,7 @@ const CartesianGridOxy: React.FC<{
       </mesh>
 
       {/* Axis labels (textbook italic math serif) */}
-      <Html position={[x1 + 0.78, -0.04, zOffset]} center>
+      <Html position={[x1 + 0.78, -0.04, zOffset]} center zIndexRange={[4, 0]}>
         <span
           className="text-sm font-bold italic select-none pointer-events-none"
           style={{ color: theme.axisX, fontFamily: "'KaTeX_Math', 'Times New Roman', serif" }}
@@ -774,7 +775,7 @@ const CartesianGridOxy: React.FC<{
           x
         </span>
       </Html>
-      <Html position={[0.3, y1 + 0.56, zOffset]} center>
+      <Html position={[0.3, y1 + 0.56, zOffset]} center zIndexRange={[4, 0]}>
         <span
           className="text-sm font-bold italic select-none pointer-events-none"
           style={{ color: theme.axisY, fontFamily: "'KaTeX_Math', 'Times New Roman', serif" }}
@@ -782,7 +783,7 @@ const CartesianGridOxy: React.FC<{
           y
         </span>
       </Html>
-      <Html position={[-0.28, -0.3, zOffset]} center>
+      <Html position={[-0.28, -0.3, zOffset]} center zIndexRange={[4, 0]}>
         <span
           className="text-xs font-semibold italic select-none pointer-events-none px-0.5 rounded"
           style={{
@@ -799,7 +800,7 @@ const CartesianGridOxy: React.FC<{
       {xTicks.map((x) => (
         <group key={`xt-${x}`}>
           <Line points={[[x, -0.09, zOffset + 0.005], [x, 0.09, zOffset + 0.005]]} color={theme.axisX} lineWidth={1.4} />
-          <Html position={[x, -0.32, zOffset]} center>
+          <Html position={[x, -0.32, zOffset]} center zIndexRange={[4, 0]}>
             <span
               className="text-[10px] font-mono select-none pointer-events-none px-0.5 rounded"
               style={{ color: theme.textMuted, backgroundColor: theme.labelBg }}
@@ -812,7 +813,7 @@ const CartesianGridOxy: React.FC<{
       {yTicks.map((y) => (
         <group key={`yt-${y}`}>
           <Line points={[[-0.09, y, zOffset + 0.005], [0.09, y, zOffset + 0.005]]} color={theme.axisY} lineWidth={1.4} />
-          <Html position={[-0.4, y, zOffset]} center>
+          <Html position={[-0.4, y, zOffset]} center zIndexRange={[4, 0]}>
             <span
               className="text-[10px] font-mono select-none pointer-events-none px-0.5 rounded"
               style={{ color: theme.textMuted, backgroundColor: theme.labelBg }}
@@ -951,7 +952,7 @@ const Calculus3DView: React.FC<{ scene: SceneGraph; theme: ViewerTheme }> = ({ s
                 <coneGeometry args={[0.09, 0.24, 16]} />
                 <meshBasicMaterial color={theme.axisZ} />
               </mesh>
-              <Html position={[0, 0, 4.0]} center>
+              <Html position={[0, 0, 4.0]} center zIndexRange={[4, 0]}>
                 <span
                   className="text-sm font-bold italic select-none pointer-events-none px-0.5 rounded"
                   style={{
@@ -1076,7 +1077,7 @@ const Calculus3DView: React.FC<{ scene: SceneGraph; theme: ViewerTheme }> = ({ s
             color={theme.sectionTint}
             lineWidth={3.8}
           />
-          <Html position={[0, Math.max(sliceY1, sliceY2) + 0.38, 0]} center>
+          <Html position={[0, Math.max(sliceY1, sliceY2) + 0.38, 0]} center zIndexRange={[5, 0]}>
             <div
               className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold border whitespace-nowrap pointer-events-none shadow-sm"
               style={{
@@ -1105,7 +1106,7 @@ const Calculus3DView: React.FC<{ scene: SceneGraph; theme: ViewerTheme }> = ({ s
               depthWrite={false}
             />
           </mesh>
-          <Html position={[0, rOuter + 0.42, 0]} center>
+          <Html position={[0, rOuter + 0.42, 0]} center zIndexRange={[5, 0]}>
             <div
               className="px-1.5 py-0.5 rounded-md text-[11px] font-mono font-semibold border whitespace-nowrap pointer-events-none shadow-sm"
               style={{
@@ -1284,36 +1285,84 @@ const CameraController: React.FC<{ is2DMode: boolean }> = ({ is2DMode }) => {
 
 const SceneLegend: React.FC<{ scene: SceneGraph; theme: ViewerTheme }> = ({ scene, theme }) => {
   const showLegend = useAppStore((s) => s.showLegend);
-  if (!showLegend) return null;
+  const setShowLegend = useAppStore((s) => s.setShowLegend);
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    if (initializedRef.current) return;
+    initializedRef.current = true;
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setShowLegend(false);
+    }
+  }, [setShowLegend]);
+
+  if (!showLegend) {
+    return (
+      <button
+        type="button"
+        onClick={() => setShowLegend(true)}
+        className="pointer-events-auto absolute top-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 backdrop-blur-md shadow-sm text-[11px] font-medium transition-opacity hover:opacity-90 cursor-pointer"
+        style={{
+          backgroundColor: theme.labelBg,
+          borderColor: theme.labelBorder,
+          color: theme.textPrimary,
+        }}
+        title="Mở chú thích màu sắc"
+      >
+        <List className="w-3.5 h-3.5" style={{ color: theme.accent }} />
+        <span>Chú thích</span>
+      </button>
+    );
+  }
 
   return (
     <div
-      className="pointer-events-none absolute top-3 left-3 z-10 rounded-xl border px-3 py-2 backdrop-blur-md shadow-sm text-[11px] space-y-1.5"
+      className="pointer-events-auto absolute top-3 left-3 z-20 rounded-xl border px-2.5 py-2 backdrop-blur-md shadow-sm text-[11px] space-y-1.5 max-w-[220px]"
       style={{
         backgroundColor: theme.labelBg,
         borderColor: theme.labelBorder,
         color: theme.textSecondary,
       }}
     >
+      <div
+        className="flex items-center justify-between gap-3 pb-1 border-b"
+        style={{ borderColor: theme.cardBorder }}
+      >
+        <span className="inline-flex items-center gap-1 font-semibold" style={{ color: theme.textPrimary }}>
+          <List className="w-3 h-3" style={{ color: theme.accent }} />
+          Chú thích
+        </span>
+        <button
+          type="button"
+          onClick={() => setShowLegend(false)}
+          aria-label="Thu gọn chú thích"
+          title="Thu gọn chú thích"
+          className="p-0.5 rounded hover:opacity-75 cursor-pointer"
+          style={{ color: theme.textMuted }}
+        >
+          <ChevronUp className="w-3.5 h-3.5" />
+        </button>
+      </div>
+
       {scene.domain === 'solid_geometry' && (
         <>
           <div className="flex items-center gap-2">
-            <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: theme.edgePrimary }} />
+            <span className="inline-block w-5 h-0.5 rounded shrink-0" style={{ backgroundColor: theme.edgePrimary }} />
             <span>Cạnh chính (nét liền)</span>
           </div>
           <div className="flex items-center gap-2">
             <span
-              className="inline-block w-5 border-t-2 border-dashed"
+              className="inline-block w-5 border-t-2 border-dashed shrink-0"
               style={{ borderColor: theme.edgeHidden }}
             />
             <span>Đường khuất / đường chéo</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: theme.edgeAltitude }} />
+            <span className="inline-block w-5 h-0.5 rounded shrink-0" style={{ backgroundColor: theme.edgeAltitude }} />
             <span>Đường cao (⊥ đáy)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: theme.edgeHighlight }} />
+            <span className="inline-block w-5 h-0.5 rounded shrink-0" style={{ backgroundColor: theme.edgeHighlight }} />
             <span>Đối tượng / góc đang xét</span>
           </div>
         </>
@@ -1343,11 +1392,11 @@ const SceneLegend: React.FC<{ scene: SceneGraph; theme: ViewerTheme }> = ({ scen
       {scene.domain === 'oxyz' && (
         <>
           <div className="flex items-center gap-2">
-            <span className="inline-block w-3 h-3 rounded-sm opacity-60" style={{ backgroundColor: theme.faceTint }} />
+            <span className="inline-block w-3 h-3 rounded-sm opacity-60 shrink-0" style={{ backgroundColor: theme.faceTint }} />
             <span>Mặt phẳng (P) / Mặt cầu (S)</span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="inline-block w-5 h-0.5 rounded" style={{ backgroundColor: theme.edgeAltitude }} />
+            <span className="inline-block w-5 h-0.5 rounded shrink-0" style={{ backgroundColor: theme.edgeAltitude }} />
             <span>Đường thẳng d</span>
           </div>
         </>
