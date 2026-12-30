@@ -59,10 +59,25 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
     'Cho hình chóp S.ABCD có đáy là hình vuông cạnh a, SA ⊥ (ABCD), SA = a√2. Gọi M là trung điểm SC.',
   );
   const [localError, setLocalError] = useState<string | null>(null);
+  const [pendingImage, setPendingImage] = useState<File | null>(null);
+  const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
+  const [imageNote, setImageNote] = useState('');
   const [domainFilter, setDomainFilter] = useState<'all' | DomainType>('all');
   const fileRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    if (!pendingImage) {
+      setPendingImageUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(pendingImage);
+    setPendingImageUrl(url);
+    return () => {
+      URL.revokeObjectURL(url);
+    };
+  }, [pendingImage]);
 
   useEffect(() => {
     return () => {
@@ -167,7 +182,7 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
     await submitTextProblem();
   };
 
-  const handleUploadImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUploadImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     if (!file) return;
@@ -190,18 +205,36 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
       return;
     }
 
+    setLocalError(null);
+    setError(null);
+    setPendingImage(file);
+  };
+
+  const clearPendingImage = () => {
+    setPendingImage(null);
+    setImageNote('');
+  };
+
+  const submitImageProblem = async () => {
+    if (!pendingImage || loading) return;
+
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
     const reqId = beginRequest();
 
+    const trimmedNote = imageNote.trim();
     setLocalError(null);
     setError(null);
-    setLoadingMessage('Đang nhận diện ảnh đề bài...');
+    setLoadingMessage(
+      trimmedNote
+        ? `Đang nhận diện & giải: "${trimmedNote}"...`
+        : 'Đang nhận diện ảnh đề bài...',
+    );
     setLoading(true);
 
     try {
-      const res = await solveProblemImage(file, '', controller.signal);
+      const res = await solveProblemImage(pendingImage, trimmedNote, controller.signal);
       if (controller.signal.aborted || useAppStore.getState().requestNonce !== reqId) return;
       applySolveResult(res, null);
       if (res.scene.problem_statement) setPrompt(res.scene.problem_statement);
@@ -373,6 +406,95 @@ export const SidebarLeft: React.FC<SidebarLeftProps> = ({ onOpenDslEditor, onClo
             >
               Ẩn
             </button>
+          </div>
+        )}
+
+        {/* Pending OCR Image card with problem selector note */}
+        {pendingImage && (
+          <div
+            className="rounded-lg border p-2.5 space-y-2"
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.accent,
+            }}
+          >
+            <div className="flex items-center gap-2">
+              {pendingImageUrl && (
+                <img
+                  src={pendingImageUrl}
+                  alt="Ảnh đề bài đã chọn"
+                  className="w-11 h-11 rounded object-cover border shrink-0"
+                  style={{ borderColor: theme.cardBorder }}
+                />
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold truncate" style={{ color: theme.textPrimary }}>
+                  {pendingImage.name}
+                </p>
+                <p className="text-[10px]" style={{ color: theme.textMuted }}>
+                  {(pendingImage.size / 1024).toFixed(0)} KB — ghi rõ bài cần giải bên dưới
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Xóa ảnh đã chọn"
+                onClick={clearPendingImage}
+                disabled={loading}
+                className="p-1 rounded hover:opacity-80 cursor-pointer shrink-0 disabled:opacity-50"
+                style={{ color: theme.textMuted }}
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+
+            <input
+              type="text"
+              value={imageNote}
+              onChange={(e) => setImageNote(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  void submitImageProblem();
+                }
+              }}
+              placeholder="Cần giải bài nào? VD: Câu 3, Bài 2 ý b, câu cuối..."
+              aria-label="Chỉ định bài cần giải trong ảnh"
+              className="w-full rounded-md border px-2.5 py-1.5 text-[11px] focus:outline-none focus:ring-1"
+              style={{
+                backgroundColor: theme.panelBg,
+                borderColor: theme.cardBorder,
+                color: theme.textPrimary,
+              }}
+            />
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void submitImageProblem()}
+                className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-md font-semibold text-[11px] py-1.5 px-2.5 hover:opacity-90 disabled:opacity-50 cursor-pointer"
+                style={{
+                  backgroundColor: theme.accent,
+                  color: theme.isLight ? '#ffffff' : '#0f172a',
+                }}
+              >
+                {loading ? <Loader2 className="w-3 h-3 animate-spin" /> : <Sparkles className="w-3 h-3" />}
+                Giải từ ảnh này
+              </button>
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => fileRef.current?.click()}
+                className="px-2 py-1.5 rounded-md border text-[11px] font-medium hover:opacity-80 cursor-pointer shrink-0"
+                style={{
+                  backgroundColor: theme.panelBg,
+                  borderColor: theme.cardBorder,
+                  color: theme.textSecondary,
+                }}
+              >
+                Đổi ảnh
+              </button>
+            </div>
           </div>
         )}
 

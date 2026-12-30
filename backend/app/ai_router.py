@@ -459,7 +459,10 @@ class AIGatewayRouter:
 
         prompt = "Đọc đề bài Toán trong ảnh và chuyển sang JSON Math DSL chính xác."
         if extra_note.strip():
-            prompt += f"\nGhi chú thêm của học sinh: {extra_note.strip()}"
+            prompt += (
+                f"\nYÊU CẦU CHỈ ĐỊNH BÀI CẦN GIẢI TỪ HỌC SINH: \"{extra_note.strip()}\". "
+                "Nếu trong ảnh có nhiều câu/bài tập, CHỈ trích xuất và giải ĐÚNG câu/bài/ý được học sinh chỉ định, bỏ qua các bài còn lại."
+            )
         if previous_error:
             prompt += f"\n\nLần trước JSON bị lỗi kiểm chứng SymPy/Pydantic:\n{previous_error}"
             if previous_dsl is not None:
